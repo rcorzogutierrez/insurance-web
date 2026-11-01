@@ -1,0 +1,71 @@
+---
+import Icon from './Icon.astro';
+import { site, telHref } from '../config/site';
+import { ui } from '../i18n/ui';
+import type { Lang } from '../i18n/services';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+<section class="hero wrap">
+  <div class="hero__copy">
+    <h1 class="hero__title">
+      {t.hero.lines.map((l) => <span class="hero__line">{l}</span>)}
+    </h1>
+    <p class="hero__sub hero__fade">{t.hero.sub}</p>
+    <div class="hero__ctas hero__fade">
+      <a class="btn" href="#agenda">{t.hero.cta}<Icon name="arrow" size={18} /></a>
+      <a class="hero__call" href={telHref}>{t.hero.call} · {site.phoneDisplay}</a>
+    </div>
+    <p class="hero__lic hero__fade">{t.licensed}{site.license && ` · ${t.licenseNo} ${site.license}`}</p>
+  </div>
+  <div class="hero__media">
+    <div class="hero__arch">
+      <img
+        src="/images/danaidy-silva.webp"
+        srcset="/images/danaidy-silva-480.webp 480w, /images/danaidy-silva.webp 800w"
+        sizes="(max-width: 700px) 80vw, 420px"
+        width="800" height="1000"
+        alt={t.hero.photoAlt}
+        fetchpriority="high"
+      />
+    </div>
+    <p class="hero__seal" aria-hidden="true">{t.hero.seal}</p>
+  </div>
+</section>
+
+<style>
+  .hero { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(40px, 6vw, 88px); padding-block: clamp(32px, 6vw, 72px) clamp(64px, 8vw, 112px); }
+  .hero__copy { flex: 1 1 480px; min-width: 0; }
+  .hero__title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(44px, 6.2vw, 84px); line-height: 1.02; letter-spacing: -0.03em; font-variation-settings: 'opsz' 144; }
+  .hero__line { display: block; animation: rise .9s var(--ease) both; }
+  .hero__line:nth-child(2) { animation-delay: .12s; }
+  .hero__line:nth-child(3) { animation-delay: .24s; }
+  .hero__sub { margin: 28px 0 0; max-width: 52ch; font-size: clamp(17px, 1.5vw, 20px); color: var(--ink-2); }
+  .hero__ctas { margin-top: 36px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
+  .hero__call { font-weight: 600; padding: 12px 0; font-variant-numeric: tabular-nums; }
+  .hero__lic { margin: 24px 0 0; font-size: 14px; color: var(--ink-3); }
+  .hero__fade { animation: rise 1s var(--ease) .45s both; }
+
+  .hero__media { flex: 0 1 420px; min-width: 260px; margin: 0 auto; position: relative; }
+  .hero__arch {
+    aspect-ratio: 4 / 5; border-radius: 999px 999px 28px 28px; overflow: hidden;
+    background: radial-gradient(95% 75% at 55% 28%, #FCF9FD 0%, #F3EBF8 55%, #E6D9EF 100%);
+    box-shadow: 0 40px 70px -44px rgba(36, 18, 47, .35);
+    animation: wipe 1.3s var(--ease) .2s both;
+  }
+  .hero__arch img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
+  .hero__seal {
+    position: absolute; left: -28px; top: 18%; margin: 0; width: 120px; height: 120px; border-radius: 50%;
+    background: var(--ink); color: #F3E9D6; display: flex; align-items: center; justify-content: center; text-align: center;
+    font-family: var(--serif); font-style: italic; font-size: 17px; line-height: 1.15; padding: 14px;
+    box-shadow: 0 18px 40px -16px rgba(36, 18, 47, .6);
+    animation: drift 9s ease-in-out infinite;
+  }
+  @media (max-width: 700px) { .hero__seal { left: -6px; width: 104px; height: 104px; font-size: 15px; } }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(28px); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
+  @keyframes wipe { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes drift { 0%, 100% { transform: translate(0, 0) rotate(0); } 50% { transform: translate(-10px, 14px) rotate(4deg); } }
+</style>

@@ -1,0 +1,94 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../config/site';
+import { ui } from '../i18n/ui';
+import { services, serviceUrl, type Lang } from '../i18n/services';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Ruta equivalente en el otro idioma */
+  altPath: string;
+  jsonLd?: Record<string, unknown>[];
+}
+
+const { lang, title, description, altPath, jsonLd = [] } = Astro.props;
+const t = ui[lang];
+const other: Lang = lang === 'es' ? 'en' : 'es';
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const altUrl = new URL(altPath, site.url).href;
+const esUrl = lang === 'es' ? canonical : altUrl;
+const enUrl = lang === 'en' ? canonical : altUrl;
+const ogImage = new URL('/images/og.jpg', site.url).href;
+
+const agent = {
+  '@context': 'https://schema.org',
+  '@type': 'InsuranceAgency',
+  '@id': `${site.url}/#agency`,
+  name: `${site.name} · ${t.role}`,
+  url: site.url,
+  image: new URL('/images/danaidy-silva.webp', site.url).href,
+  telephone: site.phone,
+  ...(site.email ? { email: site.email } : {}),
+  address: { '@type': 'PostalAddress', addressLocality: site.city, addressRegion: site.region, addressCountry: 'US' },
+  areaServed: site.areaServed,
+  knowsLanguage: ['es', 'en'],
+  founder: { '@type': 'Person', name: site.name, jobTitle: t.role },
+  sameAs: Object.values(site.social),
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: t.nav.services,
+    itemListElement: services.map((s) => ({
+      '@type': 'Offer',
+      itemOffered: { '@type': 'Service', name: s[lang].h1, url: new URL(serviceUrl(s, lang), site.url).href }
+    }))
+  }
+};
+---
+<!doctype html>
+<html lang={t.htmlLang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <link rel="alternate" hreflang="es" href={esUrl} />
+  <link rel="alternate" hreflang="en" href={enUrl} />
+  <link rel="alternate" hreflang="x-default" href={esUrl} />
+  <meta name="theme-color" content="#FAF6FB" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content={site.name} />
+  <meta property="og:locale" content={t.locale} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <script is:inline>document.documentElement.classList.add('js');</script>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify([agent, ...jsonLd])}></script>
+</head>
+<body>
+  <Header lang={lang} altPath={altPath} />
+  <main>
+    <slot />
+  </main>
+  <Footer lang={lang} />
+
+  <script>
+    // Animación de entrada al hacer scroll
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+    }, { rootMargin: '0px 0px -10% 0px' });
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+  </script>
+</body>
+</html>

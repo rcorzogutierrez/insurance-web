@@ -1,0 +1,125 @@
+---
+import Icon from './Icon.astro';
+import { ui } from '../i18n/ui';
+import { services, serviceUrl, type Lang } from '../i18n/services';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const t = ui[lang];
+---
+<section id="seguros" class="cov section">
+  <div class="wrap">
+    <div class="cov__head reveal">
+      <h2 class="h2">{t.coverage.title}</h2>
+      <p class="lead">{t.coverage.sub}</p>
+    </div>
+    <div class="acc reveal" data-acc>
+      {services.map((s, i) => {
+        const c = s[lang];
+        const id = `cov-${s.id}`;
+        return (
+          <div class:list={['acc__p', { 'is-open': i === 0 }]} data-panel>
+            <button type="button" class="acc__tab" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={id}>
+              <Icon d={s.icon} size={26} stroke={1.7} />
+              <span class="acc__name">{c.name}</span>
+            </button>
+            <svg class="acc__glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=".6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={s.icon} /></svg>
+            <div class="acc__body" id={id}>
+              <h3 class="acc__title">{c.name}</h3>
+              <p class="acc__text">{c.short}</p>
+              <ul class="acc__tags">{c.tags.map((tag) => <li>{tag}</li>)}</ul>
+              <div class="acc__ctas">
+                <a class="btn btn--light btn--sm" href="#agenda" data-interest={s.id}>{t.coverage.book}<Icon name="arrow" size={18} /></a>
+                <a class="acc__more" href={serviceUrl(s, lang)}>{t.coverage.more}</a>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<style>
+  .cov { background: var(--surface); border-block: 1px solid var(--line); }
+  .cov__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 40px; margin-bottom: 40px; }
+  .cov__head .lead { margin: 0; max-width: 40ch; }
+
+  .acc { display: flex; gap: 10px; height: 560px; }
+  .acc__p {
+    position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; border-radius: 26px;
+    background: #F0E5F6; color: var(--ink);
+    transition: flex-grow .85s var(--ease), background .5s, color .5s;
+  }
+  .acc__p:nth-child(even) { background: var(--tint-2); }
+  .acc__p:not(.is-open):hover { background: #E2D0EE; }
+  .acc__p.is-open { flex-grow: 6; background: var(--ink); color: var(--on-dark); }
+
+  .acc__tab {
+    position: absolute; inset: 0; width: 100%; border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 26px 0;
+    transition: opacity .3s;
+  }
+  .acc__p.is-open .acc__tab { opacity: 0; pointer-events: none; }
+  .acc__tab:focus-visible { outline-offset: -6px; border-radius: 22px; }
+  .acc__name { writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--serif); font-size: 27px; letter-spacing: -0.01em; white-space: nowrap; }
+
+  .acc__glyph { position: absolute; right: -40px; top: -40px; width: 320px; height: 320px; color: #3A2350; opacity: 0; transform: rotate(-12deg) scale(.8); transition: opacity .8s .3s, transform 1.2s var(--ease) .2s; pointer-events: none; }
+  .acc__p.is-open .acc__glyph { opacity: 1; transform: rotate(-6deg) scale(1); }
+
+  .acc__body {
+    position: absolute; inset: 0; min-width: 460px; padding: 44px; display: flex; flex-direction: column; justify-content: flex-end;
+    opacity: 0; transform: translateY(18px); filter: blur(6px); visibility: hidden;
+    transition: opacity .35s, transform .7s var(--ease), filter .5s, visibility 0s .35s;
+  }
+  .acc__p.is-open .acc__body { opacity: 1; transform: none; filter: none; visibility: visible; transition-delay: .28s, .28s, .28s, 0s; }
+  .acc__title { margin: 0; font-family: var(--serif); font-variation-settings: 'opsz' 144; font-weight: 400; font-size: clamp(38px, 4vw, 58px); line-height: 1; letter-spacing: -0.03em; }
+  .acc__text { margin: 16px 0 20px; max-width: 40ch; color: #DCCDE7; }
+  .acc__tags { list-style: none; margin: 0 0 28px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .acc__tags li { padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(246, 238, 249, .28); font-size: 14px; }
+  .acc__ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+  .acc__more { color: var(--on-dark); font-weight: 600; }
+  .acc__more:hover { color: #fff; }
+
+  @media (max-width: 780px) {
+    .acc { flex-direction: column; height: auto; }
+    .acc__p { flex: none; height: 76px; transition: height .7s var(--ease), background .5s, color .5s; }
+    .acc__p.is-open { height: 480px; }
+    .acc__tab { flex-direction: row; justify-content: flex-start; gap: 16px; padding: 0 24px; }
+    .acc__name { writing-mode: horizontal-tb; transform: none; font-size: 24px; }
+    .acc__body { min-width: 0; padding: 28px; }
+    .acc__glyph { width: 220px; height: 220px; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-acc]').forEach((acc) => {
+    const panels = [...acc.querySelectorAll<HTMLElement>('[data-panel]')];
+    const open = (p: HTMLElement) => {
+      if (p.classList.contains('is-open')) return;
+      panels.forEach((x) => {
+        const on = x === p;
+        x.classList.toggle('is-open', on);
+        x.querySelector('.acc__tab')?.setAttribute('aria-expanded', String(on));
+      });
+    };
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    panels.forEach((p) => {
+      const tab = p.querySelector<HTMLButtonElement>('.acc__tab')!;
+      tab.addEventListener('click', (e) => {
+        open(p);
+        // Al abrir con el teclado (Enter/Espacio), pasa el foco al primer enlace del panel
+        if (e.detail === 0) setTimeout(() => p.querySelector<HTMLAnchorElement>('.acc__body a')?.focus({ preventScroll: true }), 320);
+      });
+      if (canHover) p.addEventListener('mouseenter', () => open(p));
+    });
+  });
+
+  // Los botones "Agenda" de cada seguro preseleccionan el interés en el formulario
+  document.querySelectorAll<HTMLAnchorElement>('[data-interest]').forEach((a) => {
+    a.addEventListener('click', () => {
+      const sel = document.querySelector<HTMLSelectElement>('#lead-interest');
+      if (sel) sel.value = a.dataset.interest!;
+    });
+  });
+</script>

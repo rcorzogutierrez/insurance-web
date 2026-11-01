@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://danaidysilva.com/sitemap-index.xml

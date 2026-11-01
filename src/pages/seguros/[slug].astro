@@ -1,0 +1,10 @@
+---
+import ServicePage from '../../components/ServicePage.astro';
+import { services, type Service } from '../../i18n/services';
+
+export function getStaticPaths() {
+  return services.map((service) => ({ params: { slug: service.es.slug }, props: { service } }));
+}
+const { service } = Astro.props as { service: Service };
+---
+<ServicePage lang="es" service={service} />

@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from './Hero.astro';
+import Coverage from './Coverage.astro';
+import HowAbout from './HowAbout.astro';
+import Booking from './Booking.astro';
+import { ui, home } from '../i18n/ui';
+import type { Lang } from '../i18n/services';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const t = ui[lang];
+const other: Lang = lang === 'es' ? 'en' : 'es';
+---
+<Base lang={lang} title={t.metaTitle} description={t.metaDesc} altPath={home[other]}>
+  <Hero lang={lang} />
+  <Coverage lang={lang} />
+  <HowAbout lang={lang} />
+  <Booking lang={lang} />
+</Base>

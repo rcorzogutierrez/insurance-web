@@ -1,0 +1,47 @@
+---
+import Icon from './Icon.astro';
+import { site, telHref } from '../config/site';
+import { ui } from '../i18n/ui';
+import { services, serviceUrl, type Lang } from '../i18n/services';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const t = ui[lang];
+const year = new Date().getFullYear();
+---
+<footer class="ftr">
+  <div class="wrap ftr__top">
+    <div class="ftr__id">
+      <p class="ftr__name">Danaidy Silva</p>
+      <p class="ftr__meta">{t.footer.area}</p>
+      <p class="ftr__meta">
+        <a href={telHref}>{site.phoneDisplay}</a>
+        {site.email && <> · <a href={`mailto:${site.email}`}>{site.email}</a></>}
+      </p>
+      <p class="ftr__meta">{t.licensed}{site.license && ` · ${t.licenseNo} ${site.license}`}</p>
+    </div>
+    <nav class="ftr__svc" aria-label={t.nav.services}>
+      {services.map((s) => <a href={serviceUrl(s, lang)}>{s[lang].name}</a>)}
+    </nav>
+    <nav class="ftr__social" aria-label={lang === 'es' ? 'Redes sociales' : 'Social media'}>
+      <a href={site.social.instagram} aria-label="Instagram" rel="noopener" target="_blank"><Icon name="instagram" /></a>
+      <a href={site.social.facebook} aria-label="Facebook" rel="noopener" target="_blank"><Icon name="facebook" /></a>
+      <a href={site.social.linkedin} aria-label="LinkedIn" rel="noopener" target="_blank"><Icon name="linkedin" /></a>
+    </nav>
+  </div>
+  <div class="wrap ftr__bottom">© {year} Danaidy Silva. {t.footer.rights}</div>
+</footer>
+
+<style>
+  .ftr { border-top: 1px solid var(--line); color: var(--ink-3); font-size: 15px; }
+  .ftr__top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 32px; padding-block: 48px 32px; }
+  .ftr__name { margin: 0 0 6px; font-family: var(--serif); font-variation-settings: 'opsz' 144; font-size: 24px; color: var(--ink); }
+  .ftr__meta { margin: 0 0 4px; }
+  .ftr__svc { display: grid; grid-template-columns: repeat(2, minmax(0, auto)); gap: 6px 32px; align-content: start; }
+  .ftr__svc a { color: var(--ink-2); text-decoration: none; }
+  .ftr__svc a:hover { color: var(--plum); text-decoration: underline; }
+  .ftr__social { display: flex; gap: 10px; align-items: flex-start; }
+  .ftr__social a { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-strong); color: var(--plum); display: flex; align-items: center; justify-content: center; transition: background .25s, color .25s, transform .3s var(--ease); }
+  .ftr__social a:hover { background: var(--plum); color: #fff; transform: translateY(-2px); }
+  .ftr__bottom { padding-block: 20px 40px; border-top: 1px solid var(--line); font-size: 13px; }
+</style>

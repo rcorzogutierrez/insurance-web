@@ -1,0 +1,46 @@
+---
+import { ui, home } from '../i18n/ui';
+import type { Lang } from '../i18n/services';
+
+interface Props { lang: Lang; altPath: string; }
+const { lang, altPath } = Astro.props;
+const t = ui[lang];
+const h = home[lang];
+---
+<header class="hdr">
+  <div class="wrap hdr__in">
+    <a class="hdr__brand" href={h} aria-label={`Danaidy Silva, ${t.role}`}>
+      <span class="hdr__name">Danaidy Silva</span>
+      <span class="hdr__role">{t.role}</span>
+    </a>
+    <nav class="hdr__nav" aria-label={lang === 'es' ? 'Principal' : 'Main'}>
+      <a class="hdr__link" href={`${h}#seguros`}>{t.nav.services}</a>
+      <a class="hdr__link" href={`${h}#como`}>{t.nav.how}</a>
+      <a class="hdr__link" href={`${h}#sobre`}>{t.nav.about}</a>
+      <a class="hdr__lang" href={altPath} hreflang={lang === 'es' ? 'en' : 'es'} aria-label={t.switchLabel}>{t.switchTo}</a>
+      <a class="btn btn--sm" href={`${h}#agenda`}>{t.nav.book}</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .hdr { position: sticky; top: 0; z-index: 20; background: rgba(250, 246, 251, .86); backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid transparent; transition: border-color .3s; }
+  :global(.scrolled) .hdr { border-bottom-color: var(--line); }
+  .hdr__in { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 76px; }
+  .hdr__brand { display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: var(--ink); }
+  .hdr__name { font-family: var(--serif); font-variation-settings: 'opsz' 144; font-size: 25px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+  .hdr__role { font-size: 13px; color: var(--ink-3); white-space: nowrap; }
+  .hdr__nav { display: flex; align-items: center; gap: 22px; font-size: 15px; }
+  .hdr__link { color: var(--ink); text-decoration: none; position: relative; }
+  .hdr__link::after { content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 1.5px; background: var(--plum); transform: scaleX(0); transform-origin: left; transition: transform .4s var(--ease); }
+  .hdr__link:hover::after { transform: scaleX(1); }
+  .hdr__lang { color: var(--ink); text-decoration: none; border: 1px solid var(--line-strong); border-radius: 999px; padding: 8px 14px; min-height: 40px; display: inline-flex; align-items: center; font-weight: 600; font-size: 14px; transition: background .25s, border-color .25s; }
+  .hdr__lang:hover { background: var(--tint); border-color: var(--plum); color: var(--ink); }
+  @media (max-width: 900px) { .hdr__link { display: none; } .hdr__role { display: none; } }
+  @media (max-width: 420px) { .hdr__name { font-size: 21px; } .hdr__nav { gap: 8px; } .hdr__nav .btn { padding-inline: 14px; } }
+</style>
+
+<script>
+  const set = () => document.documentElement.classList.toggle('scrolled', window.scrollY > 8);
+  set(); window.addEventListener('scroll', set, { passive: true });
+</script>

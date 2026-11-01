@@ -1,0 +1,215 @@
+---
+import Icon from './Icon.astro';
+import { site, telHref, waHref } from '../config/site';
+import { ui } from '../i18n/ui';
+import { services, type Lang } from '../i18n/services';
+
+interface Props { lang: Lang; interest?: string; }
+const { lang, interest = '' } = Astro.props;
+const t = ui[lang];
+const b = t.booking;
+---
+<section id="agenda" class="book">
+  <div class="wrap section book__in">
+    <div class="book__copy reveal">
+      <h2 class="h2 book__title">{b.title}</h2>
+      <p class="book__sub">{b.sub}</p>
+      <p class="book__alt">{b.or}</p>
+      <div class="book__alt-links">
+        <a class="book__chip" href={waHref(b.waText)} target="_blank" rel="noopener"><Icon name="whatsapp" size={18} />WhatsApp</a>
+        <a class="book__chip" href={telHref}><Icon name="phone" size={18} />{site.phoneDisplay}</a>
+      </div>
+    </div>
+
+    <form class="card reveal" id="lead-form" novalidate
+      data-endpoint={site.leadsEndpoint}
+      data-lang={lang}
+      data-wa={site.whatsapp}
+      data-msg-ok={b.ok} data-msg-okwa={b.okWa} data-msg-err={`${b.err} ${site.phoneDisplay}.`}
+      data-msg-req={b.required} data-msg-sending={b.sending} data-msg-submit={b.submit}
+      data-wa-intro={b.waText}
+    >
+      <fieldset class="f-group">
+        <legend class="f-label">{b.day}</legend>
+        <div class="chips" data-days data-locale={lang === 'es' ? 'es-US' : 'en-US'}>
+          <noscript><input class="f-input" name="day" placeholder="—" /></noscript>
+        </div>
+      </fieldset>
+
+      <fieldset class="f-group">
+        <legend class="f-label">{b.time}</legend>
+        <div class="chips">
+          {b.times.map((time, i) => (
+            <label class="chip">
+              <input type="radio" name="time" value={time} checked={i === 1} />
+              <span>{time}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div class="f-row">
+        <label class="f-field">
+          <span class="f-label">{b.name}</span>
+          <input class="f-input" name="name" autocomplete="name" required />
+        </label>
+        <label class="f-field">
+          <span class="f-label">{b.phone}</span>
+          <input class="f-input" name="phone" type="tel" autocomplete="tel" inputmode="tel" required />
+        </label>
+      </div>
+      <div class="f-row">
+        <label class="f-field">
+          <span class="f-label">{b.email}</span>
+          <input class="f-input" name="email" type="email" autocomplete="email" />
+        </label>
+        <label class="f-field">
+          <span class="f-label">{b.interest}</span>
+          <select class="f-input" name="interest" id="lead-interest">
+            <option value="" selected={!interest}>{b.interestAny}</option>
+            {services.map((s) => <option value={s.id} selected={interest === s.id}>{s[lang].name}</option>)}
+          </select>
+        </label>
+      </div>
+
+      <!-- Trampa para bots: los humanos no la ven -->
+      <label class="sr-only" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+
+      <button class="btn book__submit" type="submit">{b.submit}</button>
+      <p class="f-status" role="status" aria-live="polite"></p>
+      <p class="f-note">{b.privacy}</p>
+    </form>
+  </div>
+</section>
+
+<style>
+  .book { background: var(--ink); color: var(--on-dark); }
+  .book__in { display: flex; flex-wrap: wrap; gap: clamp(40px, 6vw, 80px); align-items: flex-start; }
+  .book__copy { flex: 1 1 340px; min-width: 0; }
+  .book__title { font-size: clamp(36px, 4.4vw, 60px); line-height: 1.04; letter-spacing: -0.03em; }
+  .book__sub { margin: 20px 0 32px; max-width: 40ch; color: var(--on-dark-2); }
+  .book__alt { margin: 0 0 12px; font-size: 15px; color: var(--on-dark-2); }
+  .book__alt-links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .book__chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(246, 238, 249, .25); color: var(--on-dark); text-decoration: none; font-weight: 600; font-variant-numeric: tabular-nums; transition: background .25s, border-color .25s; }
+  .book__chip:hover { background: rgba(246, 238, 249, .08); border-color: rgba(246, 238, 249, .5); color: #fff; }
+
+  .card { flex: 1 1 460px; min-width: 0; background: var(--bg); color: var(--ink); border-radius: 24px; padding: clamp(24px, 3vw, 36px); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .6); transition-delay: .1s; }
+  .f-group { border: 0; margin: 0 0 22px; padding: 0; }
+  .f-label { display: block; padding: 0; margin: 0 0 10px; font-weight: 600; font-size: 15px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* Los días se generan con JS, así que estas reglas son globales */
+  :global(.chip) { position: relative; }
+  :global(.chip input) { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  :global(.chip span) {
+    display: inline-flex; align-items: center; min-height: 46px; padding: 10px 16px; border-radius: 14px;
+    border: 1px solid var(--line-strong); background: #fff; font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums;
+    transition: background .2s, color .2s, border-color .2s, transform .25s var(--ease);
+  }
+  :global(.chip:hover span) { border-color: var(--plum); transform: translateY(-1px); }
+  :global(.chip input:checked + span) { background: var(--plum); border-color: var(--plum); color: #fff; }
+  :global(.chip input:focus-visible + span) { outline: 2px solid var(--plum); outline-offset: 3px; }
+  .f-row { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 14px; }
+  .f-field { flex: 1 1 200px; min-width: 0; }
+  .f-field .f-label { margin-bottom: 6px; font-size: 14px; }
+  .f-input {
+    width: 100%; min-height: 50px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line-strong);
+    background: #fff; color: var(--ink); font: 400 16px var(--sans); transition: border-color .2s, box-shadow .2s;
+  }
+  .f-input:focus { outline: none; border-color: var(--plum); box-shadow: 0 0 0 3px rgba(91, 42, 134, .18); }
+  .f-input[aria-invalid='true'] { border-color: #B42318; }
+  select.f-input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%235B2A86' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 40px; }
+  .book__submit { width: 100%; margin-top: 10px; min-height: 56px; }
+  .f-status { margin: 14px 0 0; min-height: 0; font-size: 15px; }
+  .f-status:empty { display: none; }
+  .f-status[data-tone='ok'] { padding: 14px 16px; border-radius: 14px; background: var(--tint); }
+  .f-status[data-tone='err'] { padding: 14px 16px; border-radius: 14px; background: #FDECEA; color: #7A1B12; }
+  .f-note { margin: 12px 0 0; font-size: 13px; color: var(--ink-3); }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#lead-form');
+  if (form) {
+    const d = form.dataset;
+
+    // Próximos 6 días hábiles
+    const daysBox = form.querySelector<HTMLElement>('[data-days]')!;
+    const fmt = new Intl.DateTimeFormat(daysBox.dataset.locale, { weekday: 'short', month: 'short', day: 'numeric' });
+    const days: Date[] = [];
+    const cur = new Date(); cur.setHours(12, 0, 0, 0);
+    while (days.length < 6) { cur.setDate(cur.getDate() + 1); const wd = cur.getDay(); if (wd !== 0) days.push(new Date(cur)); }
+    daysBox.innerHTML = days.map((dt, i) => {
+      const label = fmt.format(dt).replace(/\./g, '');
+      const iso = dt.toISOString().slice(0, 10);
+      return `<label class="chip"><input type="radio" name="day" value="${iso}" data-label="${label}"${i === 0 ? ' checked' : ''}><span>${label.charAt(0).toUpperCase() + label.slice(1)}</span></label>`;
+    }).join('');
+
+    // Guarda de dónde llegó la visita (UTM, referrer) para la plataforma de leads
+    const params = new URLSearchParams(location.search);
+    const utm: Record<string, string> = {};
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid'].forEach((k) => { const v = params.get(k); if (v) utm[k] = v; });
+    try {
+      if (Object.keys(utm).length) sessionStorage.setItem('ds_utm', JSON.stringify(utm));
+      if (!sessionStorage.getItem('ds_ref')) sessionStorage.setItem('ds_ref', document.referrer || 'direct');
+      if (!sessionStorage.getItem('ds_landing')) sessionStorage.setItem('ds_landing', location.pathname);
+    } catch {}
+    const stored = (k: string) => { try { return sessionStorage.getItem(k); } catch { return null; } };
+
+    const status = form.querySelector<HTMLElement>('.f-status')!;
+    const btn = form.querySelector<HTMLButtonElement>('.book__submit')!;
+    const say = (msg: string, tone: 'ok' | 'err' | '') => { status.textContent = msg; status.dataset.tone = tone; };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      if (fd.get('website')) return; // bot
+
+      const name = String(fd.get('name') || '').trim();
+      const phone = String(fd.get('phone') || '').trim();
+      const nameEl = form.elements.namedItem('name') as HTMLInputElement;
+      const phoneEl = form.elements.namedItem('phone') as HTMLInputElement;
+      nameEl.setAttribute('aria-invalid', String(!name));
+      phoneEl.setAttribute('aria-invalid', String(phone.replace(/\D/g, '').length < 7));
+      if (!name || phone.replace(/\D/g, '').length < 7) { say(d.msgReq!, 'err'); (name ? phoneEl : nameEl).focus(); return; }
+
+      const dayInput = form.querySelector<HTMLInputElement>('input[name="day"]:checked');
+      const interestSel = form.elements.namedItem('interest') as HTMLSelectElement;
+      const lead = {
+        name, phone,
+        email: String(fd.get('email') || '').trim() || null,
+        interest: interestSel.value || null,
+        interestLabel: interestSel.selectedOptions[0]?.textContent || null,
+        preferredDate: dayInput?.value || null,
+        preferredTime: String(fd.get('time') || '') || null,
+        language: d.lang,
+        page: location.pathname,
+        landingPage: stored('ds_landing'),
+        referrer: stored('ds_ref'),
+        utm: JSON.parse(stored('ds_utm') || '{}'),
+        source: 'website',
+        createdAt: new Date().toISOString()
+      };
+
+      const waFallback = () => {
+        const lines = [d.waIntro, `• ${name} · ${phone}`];
+        if (lead.interestLabel && lead.interest) lines.push(`• ${lead.interestLabel}`);
+        if (dayInput) lines.push(`• ${dayInput.dataset.label} · ${lead.preferredTime}`);
+        if (lead.email) lines.push(`• ${lead.email}`);
+        window.open(`https://wa.me/${d.wa}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+      };
+
+      if (!d.endpoint) { waFallback(); say(d.msgOkwa!, 'ok'); return; }
+
+      btn.disabled = true; btn.textContent = d.msgSending!;
+      try {
+        const res = await fetch(d.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lead) });
+        if (!res.ok) throw new Error(String(res.status));
+        form.reset(); say(d.msgOk!, 'ok');
+        (window as any).dataLayer?.push({ event: 'generate_lead', interest: lead.interest });
+      } catch {
+        say(d.msgErr!, 'err');
+      } finally {
+        btn.disabled = false; btn.textContent = d.msgSubmit!;
+      }
+    });
+  }
+</script>
