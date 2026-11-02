@@ -1,13 +1,18 @@
 ---
+import { actions } from 'astro:actions';
+import { PUBLIC_TURNSTILE_SITEKEY } from 'astro:env/client';
 import Icon from './Icon.astro';
 import { site, telHref, waHref } from '../config/site';
-import { ui } from '../i18n/ui';
+import { ui, thanks } from '../i18n/ui';
 import { services, type Lang } from '../i18n/services';
 
 interface Props { lang: Lang; interest?: string; }
 const { lang, interest = '' } = Astro.props;
 const t = ui[lang];
 const b = t.booking;
+// Sin JavaScript, el formulario se envía de forma nativa a la Action y la página
+// de confirmación muestra el resultado.
+const formAction = thanks[lang] + actions.lead;
 ---
 <section id="agenda" class="book">
   <div class="wrap section book__in">
@@ -21,18 +26,19 @@ const b = t.booking;
       </div>
     </div>
 
-    <form class="card reveal" id="lead-form" novalidate
-      data-endpoint={site.leadsEndpoint}
-      data-lang={lang}
-      data-wa={site.whatsapp}
-      data-msg-ok={b.ok} data-msg-okwa={b.okWa} data-msg-err={`${b.err} ${site.phoneDisplay}.`}
-      data-msg-req={b.required} data-msg-sending={b.sending} data-msg-submit={b.submit}
-      data-wa-intro={b.waText}
+    <form class="card reveal" id="lead-form" method="POST" action={formAction}
+      data-msg-ok={b.ok} data-msg-err={`${b.err} ${site.phoneDisplay}.`} data-msg-verify={b.errVerify}
+      data-msg-name={b.errName} data-msg-contact={b.errContact} data-msg-email={b.errEmail}
+      data-msg-sending={b.sending} data-msg-submit={b.submit} data-msg-retry={b.retry}
     >
+      <input type="hidden" name="lang" value={lang} />
+      <input type="hidden" name="submissionId" value="" />
+      <input type="hidden" name="startedAt" value="" />
+
       <fieldset class="f-group">
         <legend class="f-label">{b.day}</legend>
         <div class="chips" data-days data-locale={lang === 'es' ? 'es-US' : 'en-US'}>
-          <noscript><input class="f-input" name="day" placeholder="—" /></noscript>
+          <noscript><input class="f-input" name="preferredDay" maxlength="60" aria-label={b.day} /></noscript>
         </div>
       </fieldset>
 
@@ -41,7 +47,7 @@ const b = t.booking;
         <div class="chips">
           {b.times.map((time, i) => (
             <label class="chip">
-              <input type="radio" name="time" value={time} checked={i === 1} />
+              <input type="radio" name="preferredTime" value={time} checked={i === 1} />
               <span>{time}</span>
             </label>
           ))}
@@ -51,36 +57,55 @@ const b = t.booking;
       <div class="f-row">
         <label class="f-field">
           <span class="f-label">{b.name}</span>
-          <input class="f-input" name="name" autocomplete="name" required />
+          <input class="f-input" name="name" autocomplete="name" required minlength="2" maxlength="120" aria-describedby="err-name" />
+          <span class="f-err" id="err-name" data-err="name"></span>
         </label>
+      </div>
+      <p class="f-hint" id="contact-hint">{b.contactHint}</p>
+      <div class="f-row">
         <label class="f-field">
           <span class="f-label">{b.phone}</span>
-          <input class="f-input" name="phone" type="tel" autocomplete="tel" inputmode="tel" required />
+          <input class="f-input" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" aria-describedby="contact-hint err-phone" />
+          <span class="f-err" id="err-phone" data-err="phone"></span>
+        </label>
+        <label class="f-field">
+          <span class="f-label">{b.email}</span>
+          <input class="f-input" name="email" type="email" autocomplete="email" maxlength="160" aria-describedby="contact-hint err-email" />
+          <span class="f-err" id="err-email" data-err="email"></span>
         </label>
       </div>
       <div class="f-row">
         <label class="f-field">
-          <span class="f-label">{b.email}</span>
-          <input class="f-input" name="email" type="email" autocomplete="email" />
-        </label>
-        <label class="f-field">
           <span class="f-label">{b.interest}</span>
           <select class="f-input" name="interest" id="lead-interest">
             <option value="" selected={!interest}>{b.interestAny}</option>
-            {services.map((s) => <option value={s.id} selected={interest === s.id}>{s[lang].name}</option>)}
+            {services.map((s) => <option value={s[lang].name} data-id={s.id} selected={interest === s.id}>{s[lang].name}</option>)}
           </select>
         </label>
       </div>
+      <div class="f-row">
+        <label class="f-field">
+          <span class="f-label">{b.message}</span>
+          <textarea class="f-input f-area" name="message" rows="3" maxlength="1800"></textarea>
+        </label>
+      </div>
 
-      <!-- Trampa para bots: los humanos no la ven -->
-      <label class="sr-only" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+      <!-- Trampa para bots: fuera de pantalla, los humanos no la ven -->
+      <div class="f-trap" aria-hidden="true">
+        <label>Website <input name="website" tabindex="-1" autocomplete="off" /></label>
+      </div>
+
+      <div class="f-turnstile cf-turnstile" data-sitekey={PUBLIC_TURNSTILE_SITEKEY} data-language={lang} data-theme="light" data-size="flexible"></div>
 
       <button class="btn book__submit" type="submit">{b.submit}</button>
       <p class="f-status" role="status" aria-live="polite"></p>
+      <p class="f-alert" role="alert"></p>
       <p class="f-note">{b.privacy}</p>
     </form>
   </div>
 </section>
+
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
 <style>
   .book { background: var(--ink); color: var(--on-dark); }
@@ -111,105 +136,125 @@ const b = t.booking;
   .f-row { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 14px; }
   .f-field { flex: 1 1 200px; min-width: 0; }
   .f-field .f-label { margin-bottom: 6px; font-size: 14px; }
+  .f-hint { margin: 4px 0 8px; font-size: 14px; color: var(--ink-3); }
   .f-input {
     width: 100%; min-height: 50px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line-strong);
     background: #fff; color: var(--ink); font: 400 16px var(--sans); transition: border-color .2s, box-shadow .2s;
   }
+  .f-area { resize: vertical; min-height: 88px; line-height: 1.5; }
   .f-input:focus { outline: none; border-color: var(--plum); box-shadow: 0 0 0 3px rgba(91, 42, 134, .18); }
   .f-input[aria-invalid='true'] { border-color: #B42318; }
   select.f-input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%235B2A86' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 40px; }
+  .f-err { display: block; margin-top: 6px; font-size: 14px; color: #B42318; }
+  .f-err:empty { display: none; }
+  .f-trap { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+  .f-turnstile { margin: 8px 0 4px; min-height: 65px; }
   .book__submit { width: 100%; margin-top: 10px; min-height: 56px; }
-  .f-status { margin: 14px 0 0; min-height: 0; font-size: 15px; }
-  .f-status:empty { display: none; }
-  .f-status[data-tone='ok'] { padding: 14px 16px; border-radius: 14px; background: var(--tint); }
-  .f-status[data-tone='err'] { padding: 14px 16px; border-radius: 14px; background: #FDECEA; color: #7A1B12; }
+  .f-status, .f-alert { margin: 14px 0 0; font-size: 15px; padding: 14px 16px; border-radius: 14px; }
+  .f-status { background: var(--tint); }
+  .f-alert { background: #FDECEA; color: #7A1B12; }
+  .f-status:empty, .f-alert:empty { display: none; }
   .f-note { margin: 12px 0 0; font-size: 13px; color: var(--ink-3); }
 </style>
 
 <script>
+  import { actions, isInputError } from 'astro:actions';
+
+  declare global { interface Window { turnstile?: { reset: (el?: Element | string) => void } } }
+
   const form = document.querySelector<HTMLFormElement>('#lead-form');
   if (form) {
     const d = form.dataset;
+    // Con JS mostramos nuestros propios mensajes; sin JS queda la validación nativa
+    form.noValidate = true;
+    const field = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+    const status = form.querySelector<HTMLElement>('.f-status')!;
+    const alertBox = form.querySelector<HTMLElement>('.f-alert')!;
+    const btn = form.querySelector<HTMLButtonElement>('.book__submit')!;
 
-    // Próximos 6 días hábiles
+    // Un envío = un submissionId (un reenvío no duplica el negocio en el CRM)
+    const fresh = () => {
+      field('submissionId').value = crypto.randomUUID();
+      field('startedAt').value = String(Date.now());
+    };
+    fresh();
+
+    // Próximos 6 días hábiles (sin domingos)
     const daysBox = form.querySelector<HTMLElement>('[data-days]')!;
     const fmt = new Intl.DateTimeFormat(daysBox.dataset.locale, { weekday: 'short', month: 'short', day: 'numeric' });
-    const days: Date[] = [];
     const cur = new Date(); cur.setHours(12, 0, 0, 0);
-    while (days.length < 6) { cur.setDate(cur.getDate() + 1); const wd = cur.getDay(); if (wd !== 0) days.push(new Date(cur)); }
-    daysBox.innerHTML = days.map((dt, i) => {
-      const label = fmt.format(dt).replace(/\./g, '');
-      const iso = dt.toISOString().slice(0, 10);
-      return `<label class="chip"><input type="radio" name="day" value="${iso}" data-label="${label}"${i === 0 ? ' checked' : ''}><span>${label.charAt(0).toUpperCase() + label.slice(1)}</span></label>`;
-    }).join('');
+    const labels: string[] = [];
+    while (labels.length < 6) {
+      cur.setDate(cur.getDate() + 1);
+      if (cur.getDay() === 0) continue;
+      const l = fmt.format(cur).replace(/\./g, '');
+      labels.push(l.charAt(0).toUpperCase() + l.slice(1));
+    }
+    daysBox.innerHTML = labels.map((l, i) =>
+      `<label class="chip"><input type="radio" name="preferredDay" value="${l}"${i === 0 ? ' checked' : ''}><span>${l}</span></label>`
+    ).join('');
 
-    // Guarda de dónde llegó la visita (UTM, referrer) para la plataforma de leads
-    const params = new URLSearchParams(location.search);
-    const utm: Record<string, string> = {};
-    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid'].forEach((k) => { const v = params.get(k); if (v) utm[k] = v; });
-    try {
-      if (Object.keys(utm).length) sessionStorage.setItem('ds_utm', JSON.stringify(utm));
-      if (!sessionStorage.getItem('ds_ref')) sessionStorage.setItem('ds_ref', document.referrer || 'direct');
-      if (!sessionStorage.getItem('ds_landing')) sessionStorage.setItem('ds_landing', location.pathname);
-    } catch {}
-    const stored = (k: string) => { try { return sessionStorage.getItem(k); } catch { return null; } };
-
-    const status = form.querySelector<HTMLElement>('.f-status')!;
-    const btn = form.querySelector<HTMLButtonElement>('.book__submit')!;
-    const say = (msg: string, tone: 'ok' | 'err' | '') => { status.textContent = msg; status.dataset.tone = tone; };
+    const clearErrors = () => {
+      form.querySelectorAll<HTMLElement>('[data-err]').forEach((e) => (e.textContent = ''));
+      ['name', 'phone', 'email'].forEach((n) => field(n).removeAttribute('aria-invalid'));
+      status.textContent = ''; alertBox.textContent = '';
+    };
+    const fieldError = (n: string, msg: string) => {
+      field(n).setAttribute('aria-invalid', 'true');
+      const box = form.querySelector<HTMLElement>(`[data-err="${n}"]`);
+      if (box) box.textContent = msg;
+    };
+    const resetTurnstile = () => { try { window.turnstile?.reset('.cf-turnstile'); } catch {} };
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const fd = new FormData(form);
-      if (fd.get('website')) return; // bot
+      clearErrors();
 
-      const name = String(fd.get('name') || '').trim();
-      const phone = String(fd.get('phone') || '').trim();
-      const nameEl = form.elements.namedItem('name') as HTMLInputElement;
-      const phoneEl = form.elements.namedItem('phone') as HTMLInputElement;
-      nameEl.setAttribute('aria-invalid', String(!name));
-      phoneEl.setAttribute('aria-invalid', String(phone.replace(/\D/g, '').length < 7));
-      if (!name || phone.replace(/\D/g, '').length < 7) { say(d.msgReq!, 'err'); (name ? phoneEl : nameEl).focus(); return; }
-
-      const dayInput = form.querySelector<HTMLInputElement>('input[name="day"]:checked');
-      const interestSel = form.elements.namedItem('interest') as HTMLSelectElement;
-      const lead = {
-        name, phone,
-        email: String(fd.get('email') || '').trim() || null,
-        interest: interestSel.value || null,
-        interestLabel: interestSel.selectedOptions[0]?.textContent || null,
-        preferredDate: dayInput?.value || null,
-        preferredTime: String(fd.get('time') || '') || null,
-        language: d.lang,
-        page: location.pathname,
-        landingPage: stored('ds_landing'),
-        referrer: stored('ds_ref'),
-        utm: JSON.parse(stored('ds_utm') || '{}'),
-        source: 'website',
-        createdAt: new Date().toISOString()
-      };
-
-      const waFallback = () => {
-        const lines = [d.waIntro, `• ${name} · ${phone}`];
-        if (lead.interestLabel && lead.interest) lines.push(`• ${lead.interestLabel}`);
-        if (dayInput) lines.push(`• ${dayInput.dataset.label} · ${lead.preferredTime}`);
-        if (lead.email) lines.push(`• ${lead.email}`);
-        window.open(`https://wa.me/${d.wa}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
-      };
-
-      if (!d.endpoint) { waFallback(); say(d.msgOkwa!, 'ok'); return; }
+      // Validación rápida en el navegador (la Action valida de nuevo en el servidor)
+      const name = field('name').value.trim();
+      const phone = field('phone').value.trim();
+      const email = field('email').value.trim();
+      let first: string | null = null;
+      if (name.length < 2) { fieldError('name', d.msgName!); first ??= 'name'; }
+      if (!phone && !email) { fieldError('phone', d.msgContact!); first ??= 'phone'; }
+      if (email && !field('email').checkValidity()) { fieldError('email', d.msgEmail!); first ??= 'email'; }
+      if (first) { field(first).focus(); return; }
 
       btn.disabled = true; btn.textContent = d.msgSending!;
-      try {
-        const res = await fetch(d.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lead) });
-        if (!res.ok) throw new Error(String(res.status));
-        form.reset(); say(d.msgOk!, 'ok');
-        (window as any).dataLayer?.push({ event: 'generate_lead', interest: lead.interest });
-      } catch {
-        say(d.msgErr!, 'err');
-      } finally {
-        btn.disabled = false; btn.textContent = d.msgSubmit!;
+      const { data, error } = await actions.lead(new FormData(form));
+      btn.disabled = false;
+
+      if (!error && data) {
+        form.reset(); fresh(); resetTurnstile();
+        btn.textContent = d.msgSubmit!;
+        status.textContent = d.msgOk!;
+        (window as any).dataLayer?.push({ event: 'generate_lead' });
+        return;
       }
+
+      // Error: se conserva lo escrito y el mismo submissionId para reintentar sin duplicar
+      resetTurnstile();
+      btn.textContent = d.msgRetry!;
+      if (isInputError(error)) {
+        const f = error.fields as Record<string, string[] | undefined>;
+        if (f.name) fieldError('name', d.msgName!);
+        if (f.phone) fieldError('phone', d.msgContact!);
+        if (f.email) fieldError('email', d.msgEmail!);
+        if (!f.name && !f.phone && !f.email) alertBox.textContent = d.msgErr!;
+      } else if (error?.code === 'FORBIDDEN') {
+        alertBox.textContent = d.msgVerify!;
+      } else {
+        alertBox.textContent = d.msgErr!;
+      }
+    });
+
+    // Los botones "Agenda" de cada seguro preseleccionan el interés
+    document.querySelectorAll<HTMLAnchorElement>('[data-interest]').forEach((a) => {
+      a.addEventListener('click', () => {
+        const sel = document.querySelector<HTMLSelectElement>('#lead-interest');
+        const opt = sel && [...sel.options].find((o) => o.dataset.id === a.dataset.interest);
+        if (sel && opt) sel.value = opt.value;
+      });
     });
   }
 </script>

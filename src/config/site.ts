@@ -21,13 +21,9 @@ export const site = {
     instagram: 'https://www.instagram.com/danaidysilva_agentinsurance/',
     facebook: 'https://www.facebook.com/DanaidySilva/',
     linkedin: 'https://www.linkedin.com/in/danaidy-silva-perdomo-2bb324191/'
-  },
-
-  // Plataforma de leads: URL que recibe un POST con JSON por cada solicitud de cita.
-  // Se define en Cloudflare Pages como variable PUBLIC_LEADS_ENDPOINT.
-  // Si está vacía, el formulario abre WhatsApp con los datos ya escritos.
-  leadsEndpoint: (import.meta.env?.PUBLIC_LEADS_ENDPOINT as string | undefined) ?? ''
+  }
 } as const;
+// Los envíos del formulario van al CRM Lead desde el servidor (src/actions/index.ts).
 
 export const telHref = `tel:${site.phone}`;
 export const waHref = (text?: string) =>

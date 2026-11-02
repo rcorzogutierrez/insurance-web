@@ -1,0 +1,9 @@
+# Copia este archivo como .dev.vars (y como .env) para desarrollo local.
+# Nunca subas .dev.vars ni .env al repo.
+
+# Token de la integración "Sitio web" de la empresa en CRM Lead.
+CRM_INTAKE_TOKEN=
+
+# Claves de prueba de Cloudflare Turnstile (siempre pasan). En producción usa las reales.
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+PUBLIC_TURNSTILE_SITEKEY=1x00000000000000000000AA

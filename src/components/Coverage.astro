@@ -114,12 +114,4 @@ const t = ui[lang];
       if (canHover) p.addEventListener('mouseenter', () => open(p));
     });
   });
-
-  // Los botones "Agenda" de cada seguro preseleccionan el interés en el formulario
-  document.querySelectorAll<HTMLAnchorElement>('[data-interest]').forEach((a) => {
-    a.addEventListener('click', () => {
-      const sel = document.querySelector<HTMLSelectElement>('#lead-interest');
-      if (sel) sel.value = a.dataset.interest!;
-    });
-  });
 </script>
