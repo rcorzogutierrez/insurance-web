@@ -3,6 +3,7 @@ import Icon from './Icon.astro';
 import { site, telHref } from '../config/site';
 import { ui } from '../i18n/ui';
 import { services, serviceUrl, type Lang } from '../i18n/services';
+import { enrollmentPath } from '../config/enrollment';
 
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
@@ -22,6 +23,7 @@ const year = new Date().getFullYear();
     </div>
     <nav class="ftr__svc" aria-label={t.nav.services}>
       {services.map((s) => <a href={serviceUrl(s, lang)}>{s[lang].name}</a>)}
+      <a href={enrollmentPath[lang]}>{lang === 'es' ? 'Inscripción abierta' : 'Open enrollment'}</a>
     </nav>
     <nav class="ftr__social" aria-label={lang === 'es' ? 'Redes sociales' : 'Social media'}>
       <a href={site.social.instagram} aria-label="Instagram" rel="noopener" target="_blank"><Icon name="instagram" /></a>

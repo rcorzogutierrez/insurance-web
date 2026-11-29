@@ -4,5 +4,15 @@
   "main": "@astrojs/cloudflare/entrypoints/server",
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat"],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Promociones programadas que se editan desde /admin
+  "kv_namespaces": [
+    { "binding": "PROMOS", "id": "a76671320f5f4fa1893e4fd6605ac1ff" }
+  ],
+  "vars": {
+    // Cloudflare Access protege /admin. Ambos valores son públicos (no secretos):
+    // el equipo de Zero Trust y el "Application Audience (AUD) Tag" de la app de Access.
+    "CF_ACCESS_TEAM_DOMAIN": "",
+    "CF_ACCESS_AUD": ""
+  }
 }

@@ -1,6 +1,7 @@
 import { defineAction, ActionError } from 'astro:actions';
 import { z } from 'astro/zod';
 import { CRM_INTAKE_TOKEN, TURNSTILE_SECRET } from 'astro:env/server';
+import { admin } from './admin';
 
 const CRM_INTAKE_URL = 'https://crm-lead-follow-up.web.app/api/intake';
 const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
@@ -70,6 +71,7 @@ const LABELS = {
 } as const;
 
 export const server = {
+  admin,
   lead: defineAction({
     accept: 'form',
     input: leadInput,

@@ -28,5 +28,5 @@ export default defineConfig({
   },
   // Las alternativas de idioma (hreflang) van en el <head> de cada página,
   // porque las URLs de servicios cambian de slug entre idiomas.
-  integrations: [sitemap({ filter: (page) => !/\/(gracias|en\/thanks)\/$/.test(page) })]
+  integrations: [sitemap({ filter: (page) => !/\/(gracias|en\/thanks|admin)\/$/.test(page) })]
 });

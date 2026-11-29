@@ -1,0 +1,68 @@
+// Promociones programadas: se guardan en Cloudflare KV y se editan desde /admin.
+import { env } from 'cloudflare:workers';
+import { home } from '../i18n/ui';
+import { services, serviceUrl, type Lang } from '../i18n/services';
+import { enrollmentPath } from '../config/enrollment';
+
+export type PromoTarget = 'agenda' | 'enrollment' | 'service';
+
+export interface Promo {
+  id: string;
+  campaign: string;
+  start: string; // AAAA-MM-DD (hora de Miami), incluido
+  end: string; // AAAA-MM-DD (hora de Miami), incluido
+  paused: boolean;
+  target: PromoTarget;
+  interest: string; // id del seguro relacionado ('' = ninguno)
+  es: { text: string; cta: string };
+  en: { text: string; cta: string };
+  updatedAt: string;
+}
+
+export type PromoStatus = 'active' | 'scheduled' | 'ended' | 'paused';
+
+const KEY = 'promos';
+const kv = () => (env as unknown as { PROMOS: KVNamespace }).PROMOS;
+
+/** Fecha de hoy en Miami, AAAA-MM-DD */
+export const todayMiami = () =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+
+export async function loadPromos(): Promise<Promo[]> {
+  const raw = await kv().get<Promo[]>(KEY, 'json');
+  return Array.isArray(raw) ? raw : [];
+}
+
+export async function savePromos(list: Promo[]) {
+  await kv().put(KEY, JSON.stringify(list));
+}
+
+export function statusOf(p: Promo, today = todayMiami()): PromoStatus {
+  if (p.paused) return 'paused';
+  if (today < p.start) return 'scheduled';
+  if (today > p.end) return 'ended';
+  return 'active';
+}
+
+/** Activas hoy, la que termina antes primero (la más urgente). */
+export function activePromos(list: Promo[], today = todayMiami()) {
+  return list
+    .filter((p) => statusOf(p, today) === 'active')
+    .sort((a, b) => a.end.localeCompare(b.end));
+}
+
+/** Enlace del botón, con UTM para que el CRM sepa qué promoción trajo la cita. */
+export function promoHref(p: Promo, lang: Lang) {
+  const q = new URLSearchParams({ utm_source: 'sitio', utm_medium: 'promo', utm_campaign: p.campaign });
+  if (p.interest) q.set('interes', p.interest);
+  const svc = services.find((s) => s.id === p.interest);
+  const base =
+    p.target === 'enrollment' ? enrollmentPath[lang]
+    : p.target === 'service' && svc ? serviceUrl(svc, lang)
+    : home[lang];
+  return `${base}?${q}#agenda`;
+}
+
+export const slugify = (s: string) =>
+  s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);

@@ -248,6 +248,14 @@ const formAction = thanks[lang] + actions.lead;
       }
     });
 
+    // Una promoción puede traer ?interes=<seguro> para preseleccionarlo
+    const fromUrl = new URLSearchParams(location.search).get('interes');
+    if (fromUrl) {
+      const sel = document.querySelector<HTMLSelectElement>('#lead-interest');
+      const opt = sel && [...sel.options].find((o) => o.dataset.id === fromUrl);
+      if (sel && opt) sel.value = opt.value;
+    }
+
     // Los botones "Agenda" de cada seguro preseleccionan el interés
     document.querySelectorAll<HTMLAnchorElement>('[data-interest]').forEach((a) => {
       a.addEventListener('click', () => {
