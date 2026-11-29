@@ -63,7 +63,7 @@ Las páginas siguen siendo HTML estático; solo la Action y las páginas de conf
    - En **Build variables** añade `PUBLIC_TURNSTILE_SITEKEY`, que hace falta al compilar.
 3. **Secretos del Worker:** en el Worker → **Settings → Variables and Secrets** añade, como *Secret*,
    `CRM_INTAKE_TOKEN` y `TURNSTILE_SECRET`. También puedes usar `npx wrangler secret put CRM_INTAKE_TOKEN`.
-4. Cada `git push` a `main` publica solo. La dirección gratis es `danaidy-silva.<tu-subdominio>.workers.dev`.
+4. Cada `git push` a `main` publica solo. La dirección gratis es `insurance-web.<tu-subdominio>.workers.dev`.
 5. Cuando compres el dominio, conéctalo en el Worker → **Settings → Domains & Routes**, añádelo al widget de
    Turnstile y actualiza `url` en `src/config/site.ts` y la línea `Sitemap:` de `public/robots.txt`.
 
