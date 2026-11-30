@@ -31,14 +31,13 @@ const closeLabel = lang === 'es' ? 'Cerrar aviso' : 'Dismiss';
 </style>
 
 <script>
+  import { getPromos } from '../scripts/promos';
   const box = document.querySelector<HTMLElement>('[data-promo]');
   if (box) {
-    const lang = box.dataset.lang;
     const seen = (id: string) => { try { return sessionStorage.getItem(`promo-x-${id}`) === '1'; } catch { return false; } };
-    fetch(`/api/promos.json?lang=${lang}`)
-      .then((r) => (r.ok ? r.json() : { promos: [] }))
-      .then(({ promos }: { promos: { id: string; text: string; cta: string; href: string }[] }) => {
-        const p = promos.find((x) => !seen(x.id));
+    getPromos(box.dataset.lang ?? 'es')
+      .then((promos) => {
+        const p = promos.find((x) => x.text && !seen(x.id));
         if (!p) return;
         box.querySelector('[data-promo-text]')!.textContent = p.text;
         const cta = box.querySelector<HTMLAnchorElement>('[data-promo-cta]')!;

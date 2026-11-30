@@ -3,7 +3,7 @@
 import '../../styles/global.css';
 import { actions, isInputError } from 'astro:actions';
 import { adminEmail } from '../../lib/access';
-import { loadPromos, statusOf, todayMiami, type Promo, type PromoStatus } from '../../lib/promos';
+import { imageUrl, loadPromos, statusOf, todayMiami, type Promo, type PromoStatus } from '../../lib/promos';
 import { services } from '../../i18n/services';
 import { enrollment, longDate } from '../../config/enrollment';
 
@@ -25,7 +25,11 @@ if (toggled && !toggled.error) message = toggled.data.paused ? 'Promoción pausa
 if (removed && !removed.error) message = 'Promoción borrada.';
 if (anyResult?.error) {
   const e = anyResult.error;
-  if (isInputError(e)) {
+  if (e.message === 'image-type') {
+    errorMsg = 'La imagen tiene que ser JPG, PNG o WebP.';
+  } else if (e.message === 'image-size') {
+    errorMsg = 'La imagen pesa más de 3 MB. Expórtala más ligera (por ejemplo en WebP o JPG).';
+  } else if (isInputError(e)) {
     const f = e.fields as Record<string, string[] | undefined>;
     errorMsg = f.end ? 'La fecha de fin no puede ser anterior a la de inicio.'
       : f.interest ? 'Elige el seguro de la página a la que lleva el botón.'
@@ -128,7 +132,7 @@ const live = promos.filter((p) => statusOf(p, today) === 'active');
         )}
 
         {showForm && (
-          <form class="card form" method="POST" action={'/admin/' + actions.admin.save}>
+          <form class="card form" method="POST" enctype="multipart/form-data" action={'/admin/' + actions.admin.save}>
             <h2 class="h2">{editing ? 'Editar promoción' : 'Nueva promoción'}</h2>
             {editing && <input type="hidden" name="id" value={editing.id} />}
 
@@ -183,6 +187,40 @@ const live = promos.filter((p) => statusOf(p, today) === 'active');
               </label>
             </div>
 
+            <fieldset class="img">
+              <legend class="img__h">Banner con imagen <em>(opcional)</em></legend>
+              <p class="img__hint">Se muestra grande en la página de inicio, debajo de la presentación, y lleva al mismo sitio que el botón. Tamaño recomendado: <strong>1600 × 600 px</strong>. JPG, PNG o WebP de hasta 3 MB.</p>
+              <div class="img__row">
+                <div class="img__preview" data-img-preview>
+                  {f.image
+                    ? <img src={imageUrl(f.image.key)} alt="" />
+                    : <span>Sin imagen</span>}
+                </div>
+                <div class="img__fields">
+                  <label class="field">
+                    <span>{f.image ? 'Cambiar imagen' : 'Subir imagen'}</span>
+                    <input type="file" name="image" accept="image/jpeg,image/png,image/webp" data-img-input />
+                  </label>
+                  <input type="hidden" name="imgW" value={f.image?.width ?? ''} data-img-w />
+                  <input type="hidden" name="imgH" value={f.image?.height ?? ''} data-img-h />
+                  <label class="field">
+                    <span>Descripción de la imagen en español <em>(para personas ciegas y para Google)</em></span>
+                    <input name="altEs" maxlength="160" value={f.image?.altEs} />
+                  </label>
+                  <label class="field">
+                    <span>Descripción en inglés</span>
+                    <input name="altEn" maxlength="160" value={f.image?.altEn} />
+                  </label>
+                  {f.image && (
+                    <label class="check">
+                      <input type="checkbox" name="removeImage" />
+                      <span>Quitar la imagen</span>
+                    </label>
+                  )}
+                </div>
+              </div>
+            </fieldset>
+
             <div class="form__actions">
               <button class="btn" type="submit">Guardar</button>
               <a class="link" href="/admin/">Cancelar</a>
@@ -207,6 +245,7 @@ const live = promos.filter((p) => statusOf(p, today) === 'active');
                       <span class={`badge badge--${st}`}>{statusLabel[st]}</span>
                       <p class="item__text">{p.es.text}</p>
                       <p class="item__meta">{fmt(p.start)} → {fmt(p.end)} · {targetLabel[p.target]} · campaña <code>{p.campaign}</code></p>
+                      {p.image && <img class="item__thumb" src={imageUrl(p.image.key)} alt="" loading="lazy" />}
                     </div>
                     <div class="item__actions">
                       <a class="link" href={`/admin/?id=${p.id}`}>Editar</a>
@@ -233,6 +272,24 @@ const live = promos.filter((p) => statusOf(p, today) === 'active');
     document.querySelectorAll<HTMLFormElement>('form[data-confirm]').forEach((f) =>
       f.addEventListener('submit', (e) => { if (!confirm(f.dataset.confirm!)) e.preventDefault(); })
     );
+    // Vista previa de la imagen y sus medidas (para que el banner no mueva la página al cargar)
+    const input = document.querySelector<HTMLInputElement>('[data-img-input]');
+    input?.addEventListener('change', () => {
+      const file = input.files?.[0];
+      const box = document.querySelector<HTMLElement>('[data-img-preview]')!;
+      if (!file) return;
+      if (file.size > 3 * 1024 * 1024) alert('La imagen pesa más de 3 MB. Expórtala más ligera.');
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        document.querySelector<HTMLInputElement>('[data-img-w]')!.value = String(img.naturalWidth);
+        document.querySelector<HTMLInputElement>('[data-img-h]')!.value = String(img.naturalHeight);
+      };
+      img.src = url;
+      img.alt = '';
+      box.replaceChildren(img);
+    });
+
     // Tras guardar, limpia la URL para que recargar no reenvíe el formulario
     if (location.search.includes('_action')) history.replaceState(null, '', '/admin/');
   </script>
@@ -269,6 +326,16 @@ const live = promos.filter((p) => statusOf(p, today) === 'active');
   .field :focus { outline: none; border-color: var(--plum); box-shadow: 0 0 0 3px rgba(91, 42, 134, .18); }
   .check { display: flex; align-items: center; gap: 10px; font-size: 15px; align-self: end; min-height: 46px; }
   .check input { width: 20px; height: 20px; accent-color: var(--plum); }
+  .img { border: 0; padding: 24px 0 0; margin: 24px 0 0; border-top: 1px solid var(--line); }
+  .img__h { padding: 0; font-weight: 600; font-size: 16px; }
+  .img__h em { font-style: normal; font-weight: 400; color: var(--ink-3); }
+  .img__hint { margin: 6px 0 16px; font-size: 14px; color: var(--ink-2); }
+  .img__row { display: flex; flex-wrap: wrap; gap: 18px; }
+  .img__preview { flex: 1 1 320px; min-width: 0; aspect-ratio: 8 / 3; border-radius: 16px; border: 1px dashed var(--line-strong); background: var(--bg); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--ink-3); font-size: 14px; }
+  .img__preview :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .img__fields { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+  .field input[type='file'] { padding: 10px; }
+  .item__thumb { width: 120px; aspect-ratio: 8 / 3; object-fit: cover; border-radius: 8px; display: block; margin-top: 10px; }
   .form__actions { display: flex; align-items: center; gap: 20px; margin-top: 24px; }
   .link { background: none; border: 0; padding: 8px 0; font: 600 15px var(--sans); color: var(--plum); cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
   .link--danger { color: #B42318; }

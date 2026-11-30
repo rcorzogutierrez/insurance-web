@@ -16,8 +16,24 @@ export interface Promo {
   interest: string; // id del seguro relacionado ('' = ninguno)
   es: { text: string; cta: string };
   en: { text: string; cta: string };
+  /** Banner gráfico opcional (se guarda en KV con la clave indicada) */
+  image?: { key: string; width?: number; height?: number; altEs: string; altEn: string };
   updatedAt: string;
 }
+
+export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
+export const IMAGE_MAX_BYTES = 3 * 1024 * 1024;
+
+export async function putImage(key: string, file: File) {
+  await kv().put(key, await file.arrayBuffer(), { metadata: { type: file.type } });
+}
+export async function getImage(key: string) {
+  return kv().getWithMetadata<{ type: string }>(key, 'arrayBuffer');
+}
+export async function deleteImage(key: string) {
+  await kv().delete(key);
+}
+export const imageUrl = (key: string) => `/api/promo-image/${key}/`;
 
 export type PromoStatus = 'active' | 'scheduled' | 'ended' | 'paused';
 

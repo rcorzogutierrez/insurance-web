@@ -2,7 +2,19 @@
 import { defineAction, ActionError, type ActionAPIContext } from 'astro:actions';
 import { z } from 'astro/zod';
 import { adminEmail } from '../lib/access';
-import { loadPromos, savePromos, slugify, type Promo } from '../lib/promos';
+import {
+  loadPromos, savePromos, slugify, putImage, deleteImage,
+  IMAGE_TYPES, IMAGE_MAX_BYTES, type Promo
+} from '../lib/promos';
+
+/** Comprueba por los primeros bytes que el archivo es de verdad JPG, PNG o WebP. */
+async function isRealImage(file: File) {
+  const b = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const jpg = b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+  const png = b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47;
+  const webp = b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50;
+  return jpg || png || webp;
+}
 import { services } from '../i18n/services';
 
 async function requireAdmin(ctx: ActionAPIContext) {
@@ -26,7 +38,13 @@ const promoInput = z
     target: z.enum(['agenda', 'enrollment', 'service']),
     interest: z.union([z.enum(serviceIds), z.literal('')]).optional(),
     campaign: z.string().trim().max(60).optional(),
-    paused: z.boolean().optional()
+    paused: z.boolean().optional(),
+    image: z.instanceof(File).optional(),
+    imgW: z.coerce.number().int().min(1).max(10000).optional(),
+    imgH: z.coerce.number().int().min(1).max(10000).optional(),
+    altEs: z.string().trim().max(160).optional(),
+    altEn: z.string().trim().max(160).optional(),
+    removeImage: z.boolean().optional()
   })
   .refine((d) => d.end >= d.start, { path: ['end'], message: 'dates' })
   .refine((d) => d.target !== 'service' || Boolean(d.interest), { path: ['interest'], message: 'service' });
@@ -39,6 +57,26 @@ export const admin = {
       await requireAdmin(ctx);
       const list = await loadPromos();
       const id = input.id || crypto.randomUUID().slice(0, 8);
+      const prev = list.find((p) => p.id === id);
+
+      // Banner gráfico: nuevo archivo, quitar el actual, o dejarlo como está
+      let image = prev?.image;
+      const file = input.image && input.image.size > 0 ? input.image : null;
+      if (file) {
+        if (!(IMAGE_TYPES as readonly string[]).includes(file.type) || !(await isRealImage(file))) {
+          throw new ActionError({ code: 'BAD_REQUEST', message: 'image-type' });
+        }
+        if (file.size > IMAGE_MAX_BYTES) throw new ActionError({ code: 'BAD_REQUEST', message: 'image-size' });
+        const key = `img-${id}-${Date.now()}`;
+        await putImage(key, file);
+        if (prev?.image) await deleteImage(prev.image.key);
+        image = { key, width: input.imgW, height: input.imgH, altEs: '', altEn: '' };
+      } else if (input.removeImage && prev?.image) {
+        await deleteImage(prev.image.key);
+        image = undefined;
+      }
+      if (image) image = { ...image, altEs: input.altEs ?? '', altEn: input.altEn ?? '' };
+
       const promo: Promo = {
         id,
         campaign: slugify(input.campaign || input.textEs) || id,
@@ -49,6 +87,7 @@ export const admin = {
         interest: input.interest ?? '',
         es: { text: input.textEs, cta: input.ctaEs },
         en: { text: input.textEn ?? '', cta: input.ctaEn || 'Book a call' },
+        ...(image ? { image } : {}),
         updatedAt: new Date().toISOString()
       };
       const i = list.findIndex((p) => p.id === id);
@@ -79,7 +118,9 @@ export const admin = {
     handler: async ({ id }, ctx) => {
       await requireAdmin(ctx);
       const list = await loadPromos();
+      const gone = list.find((p) => p.id === id);
       await savePromos(list.filter((p) => p.id !== id));
+      if (gone?.image) await deleteImage(gone.image.key);
       return { id, removed: true as const };
     }
   })
