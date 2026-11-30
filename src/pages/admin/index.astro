@@ -56,14 +56,14 @@ const templates: Record<string, Partial<Promo>> = {
   aca: {
     campaign: `inscripcion-abierta-${aca.planYear}`, start: today > aca.start ? today : aca.start, end: aca.janFirstDeadline,
     target: 'enrollment', interest: 'health',
-    es: { text: `Inscripción abierta: tienes hasta el ${longDate(aca.janFirstDeadline, 'es')} para tener seguro médico desde el 1 de enero.`, cta: 'Agenda tu cita' },
-    en: { text: `Open enrollment: you have until ${longDate(aca.janFirstDeadline, 'en')} to get health coverage starting January 1.`, cta: 'Book a call' }
+    es: { text: `Inscripción abierta: tienes hasta el ${longDate(aca.janFirstDeadline, 'es')} para tener seguro médico desde el 1 de enero.`, cta: 'Ver fechas' },
+    en: { text: `Open enrollment: you have until ${longDate(aca.janFirstDeadline, 'en')} to get health coverage starting January 1.`, cta: 'See dates' }
   },
   aca2: {
     campaign: `inscripcion-abierta-${aca.planYear}-final`, start: aca.janFirstDeadline > today ? nextDay(aca.janFirstDeadline) : today, end: aca.end,
     target: 'enrollment', interest: 'health',
-    es: { text: `Últimos días: inscríbete antes del ${longDate(aca.end, 'es')} y tu seguro empieza el 1 de febrero.`, cta: 'Agenda tu cita' },
-    en: { text: `Last chance: enroll by ${longDate(aca.end, 'en')} and your coverage starts February 1.`, cta: 'Book a call' }
+    es: { text: `Últimos días: inscríbete antes del ${longDate(aca.end, 'es')} y tu seguro empieza el 1 de febrero.`, cta: 'Ver fechas' },
+    en: { text: `Last chance: enroll by ${longDate(aca.end, 'en')} and your coverage starts February 1.`, cta: 'See dates' }
   },
   medicare: {
     campaign: `medicare-aep-${med.planYear}`, start: today > med.start ? today : med.start, end: med.end,

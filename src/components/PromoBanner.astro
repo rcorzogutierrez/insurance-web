@@ -22,12 +22,13 @@ const closeLabel = lang === 'es' ? 'Cerrar aviso' : 'Dismiss';
   .promo { background: var(--plum); color: #fff; overflow: hidden; }
   .promo:not([hidden]) { animation: promo-in .6s var(--ease) both; }
   .promo__in { position: relative; padding-right: 56px; }
-  .promo__link { display: flex; align-items: center; justify-content: center; gap: 8px 18px; flex-wrap: wrap; min-height: 48px; padding-block: 8px; color: #fff; text-decoration: none; }
+  .promo__link { display: flex; align-items: center; justify-content: center; gap: 6px 14px; flex-wrap: wrap; min-height: 44px; padding-block: 8px; color: #fff; text-decoration: none; }
   .promo__link:hover { color: #fff; }
   .promo__text { font-size: 15px; text-align: center; text-wrap: balance; }
-  .promo__cta { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 14px; border-radius: 999px; background: #fff; color: var(--ink); font-weight: 600; font-size: 14px; white-space: nowrap; transition: transform .3s var(--ease); }
-  .promo__cta::after { content: '→'; }
-  .promo__link:hover .promo__cta { transform: translateX(2px); }
+  /* Enlace de texto, no botón: el botón lleno de la cabecera ya es "Agenda tu cita" */
+  .promo__cta { display: inline; font-weight: 600; font-size: 15px; white-space: nowrap; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255, 255, 255, .5); transition: text-decoration-color .25s; }
+  .promo__cta::after { content: ' →'; }
+  .promo__link:hover .promo__cta { text-decoration-color: #fff; }
   .promo__close { position: absolute; right: var(--gutter); top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; }
   .promo__close:hover { background: rgba(255, 255, 255, .14); }
   .promo__close:focus-visible, .promo__link:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
