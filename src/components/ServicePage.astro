@@ -60,12 +60,12 @@ const others = services.filter((s) => s.id !== service.id);
         ))}
       </ul>
     </div>
-    <aside class="svc__aside reveal">
+    <div class="svc__aside reveal">
       <h2 class="svc__h3">{t.service.forWho}</h2>
       <ul class="svc__who">
         {c.forWho.map((w) => <li><Icon name="check" size={18} stroke={2.2} />{w}</li>)}
       </ul>
-    </aside>
+    </div>
   </section>
 
   <Booking lang={lang} interest={service.id} />

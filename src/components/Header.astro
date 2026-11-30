@@ -35,7 +35,7 @@ const h = home[lang];
   /* El botón de la barra se esconde mientras el botón grande de la página o el formulario están a la vista,
      para que nunca haya dos "Agenda tu cita" juntos. */
   .hdr__cta { max-width: 240px; overflow: hidden; white-space: nowrap; transition: max-width .55s var(--ease), opacity .35s, transform .45s var(--ease), padding .55s var(--ease), margin .55s var(--ease), background .25s; }
-  :global(.hdr-cta-off) .hdr__cta { max-width: 0; padding-inline: 0; margin-left: calc(var(--gap) * -1); opacity: 0; transform: translateX(8px); pointer-events: none; }
+  :global(.hdr-cta-off) .hdr__cta { max-width: 0; padding-inline: 0; margin-left: calc(var(--gap) * -1); opacity: 0; transform: translateX(8px); pointer-events: none; visibility: hidden; transition-property: max-width, opacity, transform, padding, margin, visibility; transition-delay: 0s, 0s, 0s, 0s, 0s, .55s; }
   @media (prefers-reduced-motion: reduce) { .hdr__cta { transition: none; } }
   .hdr__link { color: var(--ink); text-decoration: none; position: relative; }
   .hdr__link::after { content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 1.5px; background: var(--plum); transform: scaleX(0); transform-origin: left; transition: transform .4s var(--ease); }

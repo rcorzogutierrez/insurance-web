@@ -13,8 +13,7 @@ const t = ui[lang];
 const b = t.booking;
 const other: Lang = lang === 'es' ? 'en' : 'es';
 
-const result = Astro.getActionResult(actions.lead);
-if (!result) return Astro.redirect(`${home[lang]}#agenda`);
+const result = Astro.getActionResult(actions.lead)!; // la página ya comprobó que existe
 
 const ok = !result.error;
 const forbidden = result.error?.code === 'FORBIDDEN';

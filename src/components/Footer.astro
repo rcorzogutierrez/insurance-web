@@ -46,6 +46,7 @@ const year = new Date().getFullYear();
   .ftr__svc { display: grid; grid-template-columns: repeat(2, minmax(0, auto)); gap: 6px 32px; align-content: start; }
   .ftr__svc a { color: var(--ink-2); text-decoration: none; }
   .ftr__svc a:hover { color: var(--plum); text-decoration: underline; }
+  @media (max-width: 700px) { .ftr__svc { gap: 0 24px; } .ftr__svc a { display: flex; align-items: center; min-height: 44px; } }
   .ftr__social { display: flex; gap: 10px; align-items: flex-start; }
   .ftr__social a { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-strong); color: var(--plum); display: flex; align-items: center; justify-content: center; transition: background .25s, color .25s, transform .3s var(--ease); }
   .ftr__social a:hover { background: var(--plum); color: #fff; transform: translateY(-2px); }

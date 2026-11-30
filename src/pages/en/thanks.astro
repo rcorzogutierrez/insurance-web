@@ -1,5 +1,9 @@
 ---
+import { actions } from 'astro:actions';
 import ThanksPage from '../../components/ThanksPage.astro';
+import { home } from '../../i18n/ui';
 export const prerender = false;
+// Si alguien abre esta página sin haber enviado el formulario, lo llevamos al formulario.
+if (!Astro.getActionResult(actions.lead)) return Astro.redirect(`${home['en']}#agenda`, 303);
 ---
 <ThanksPage lang="en" />

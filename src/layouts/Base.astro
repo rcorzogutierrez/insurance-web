@@ -78,9 +78,10 @@ const agent = {
   <script is:inline type="application/ld+json" set:html={JSON.stringify([agent, ...jsonLd])}></script>
 </head>
 <body>
+  <a class="skip" href="#contenido">{lang === 'es' ? 'Saltar al contenido' : 'Skip to content'}</a>
   <PromoBanner lang={lang} />
   <Header lang={lang} altPath={altPath} />
-  <main>
+  <main id="contenido" tabindex="-1">
     <slot />
   </main>
   <Footer lang={lang} />
