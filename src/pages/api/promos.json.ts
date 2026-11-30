@@ -13,17 +13,17 @@ export const GET: APIRoute = async ({ url }) => {
   let promos: Out[] = [];
   try {
     promos = activePromos(await loadPromos())
-      .filter((p) => p[lang].text || p.image)
-      .map((p) => ({
-        id: p.id, text: p[lang].text, cta: p[lang].cta, href: promoHref(p, lang),
-        ...(p.image ? {
-          image: {
-            src: imageUrl(p.image.key),
-            alt: (lang === 'en' ? p.image.altEn : p.image.altEs) || p[lang].text || p.es.text,
-            width: p.image.width, height: p.image.height
-          }
-        } : {})
-      }));
+      .map((p) => {
+        // Cada idioma usa su propia imagen; nunca se muestra la de otro idioma.
+        const img = lang === 'en'
+          ? (p.imageEn && { key: p.imageEn.key, alt: p.imageEn.alt, width: p.imageEn.width, height: p.imageEn.height })
+          : (p.image && { key: p.image.key, alt: p.image.altEs, width: p.image.width, height: p.image.height });
+        return {
+          id: p.id, text: p[lang].text, cta: p[lang].cta, href: promoHref(p, lang),
+          ...(img ? { image: { src: imageUrl(img.key), alt: img.alt || p[lang].text, width: img.width, height: img.height } } : {})
+        };
+      })
+      .filter((p) => p.text || p.image);
   } catch (err) {
     console.error('No se pudieron leer las promociones', err);
   }

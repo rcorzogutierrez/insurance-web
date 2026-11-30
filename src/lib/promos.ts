@@ -16,8 +16,10 @@ export interface Promo {
   interest: string; // id del seguro relacionado ('' = ninguno)
   es: { text: string; cta: string };
   en: { text: string; cta: string };
-  /** Banner gráfico opcional (se guarda en KV con la clave indicada) */
+  /** Banner gráfico opcional para la web en español (se guarda en KV con la clave indicada) */
   image?: { key: string; width?: number; height?: number; altEs: string; altEn: string };
+  /** Banner para la web en inglés. Sin él, la versión en inglés no muestra banner. */
+  imageEn?: { key: string; width?: number; height?: number; alt: string };
   updatedAt: string;
 }
 

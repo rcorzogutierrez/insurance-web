@@ -44,7 +44,11 @@ const promoInput = z
     imgH: z.coerce.number().int().min(1).max(10000).optional(),
     altEs: z.string().trim().max(160).optional(),
     altEn: z.string().trim().max(160).optional(),
-    removeImage: z.boolean().optional()
+    removeImage: z.boolean().optional(),
+    imageEn: z.instanceof(File).optional(),
+    imgWEn: z.coerce.number().int().min(1).max(10000).optional(),
+    imgHEn: z.coerce.number().int().min(1).max(10000).optional(),
+    removeImageEn: z.boolean().optional()
   })
   .refine((d) => d.end >= d.start, { path: ['end'], message: 'dates' })
   .refine((d) => d.target !== 'service' || Boolean(d.interest), { path: ['interest'], message: 'service' });
@@ -59,23 +63,38 @@ export const admin = {
       const id = input.id || crypto.randomUUID().slice(0, 8);
       const prev = list.find((p) => p.id === id);
 
-      // Banner gráfico: nuevo archivo, quitar el actual, o dejarlo como está
-      let image = prev?.image;
-      const file = input.image && input.image.size > 0 ? input.image : null;
-      if (file) {
-        if (!(IMAGE_TYPES as readonly string[]).includes(file.type) || !(await isRealImage(file))) {
-          throw new ActionError({ code: 'BAD_REQUEST', message: 'image-type' });
+      // Banners (uno por idioma): nuevo archivo, quitar el actual, o dejarlo como está
+      async function handle<T extends { key: string }>(
+        prevImg: T | undefined, upload: File | undefined, remove: boolean | undefined, tag: string
+      ): Promise<{ key: string } | null | undefined> {
+        const file = upload && upload.size > 0 ? upload : null;
+        if (file) {
+          if (!(IMAGE_TYPES as readonly string[]).includes(file.type) || !(await isRealImage(file))) {
+            throw new ActionError({ code: 'BAD_REQUEST', message: 'image-type' });
+          }
+          if (file.size > IMAGE_MAX_BYTES) throw new ActionError({ code: 'BAD_REQUEST', message: 'image-size' });
+          const key = `img-${id}${tag}-${Date.now()}`;
+          await putImage(key, file);
+          if (prevImg) await deleteImage(prevImg.key);
+          return { key };
         }
-        if (file.size > IMAGE_MAX_BYTES) throw new ActionError({ code: 'BAD_REQUEST', message: 'image-size' });
-        const key = `img-${id}-${Date.now()}`;
-        await putImage(key, file);
-        if (prev?.image) await deleteImage(prev.image.key);
-        image = { key, width: input.imgW, height: input.imgH, altEs: '', altEn: '' };
-      } else if (input.removeImage && prev?.image) {
-        await deleteImage(prev.image.key);
-        image = undefined;
+        if (remove && prevImg) { await deleteImage(prevImg.key); return null; }
+        return undefined; // sin cambios
       }
-      if (image) image = { ...image, altEs: input.altEs ?? '', altEn: input.altEn ?? '' };
+
+      const esRes = await handle(prev?.image, input.image, input.removeImage, '');
+      let image: Promo['image'] =
+        esRes === null ? undefined
+        : esRes ? { key: esRes.key, width: input.imgW, height: input.imgH, altEs: '', altEn: '' }
+        : prev?.image;
+      if (image) image = { ...image, altEs: input.altEs ?? '', altEn: '' };
+
+      const enRes = await handle(prev?.imageEn, input.imageEn, input.removeImageEn, '-en');
+      let imageEn: Promo['imageEn'] =
+        enRes === null ? undefined
+        : enRes ? { key: enRes.key, width: input.imgWEn, height: input.imgHEn, alt: '' }
+        : prev?.imageEn;
+      if (imageEn) imageEn = { ...imageEn, alt: input.altEn ?? '' };
 
       const promo: Promo = {
         id,
@@ -88,6 +107,7 @@ export const admin = {
         es: { text: input.textEs, cta: input.ctaEs },
         en: { text: input.textEn ?? '', cta: input.ctaEn || 'Book a call' },
         ...(image ? { image } : {}),
+        ...(imageEn ? { imageEn } : {}),
         updatedAt: new Date().toISOString()
       };
       const i = list.findIndex((p) => p.id === id);
@@ -121,6 +141,7 @@ export const admin = {
       const gone = list.find((p) => p.id === id);
       await savePromos(list.filter((p) => p.id !== id));
       if (gone?.image) await deleteImage(gone.image.key);
+      if (gone?.imageEn) await deleteImage(gone.imageEn.key);
       return { id, removed: true as const };
     }
   })

@@ -189,36 +189,36 @@ const live = promos.filter((p) => statusOf(p, today) === 'active');
 
             <fieldset class="img">
               <legend class="img__h">Banner con imagen <em>(opcional)</em></legend>
-              <p class="img__hint">Se muestra grande en la página de inicio, debajo de la presentación, y lleva al mismo sitio que el botón. Tamaño recomendado: <strong>1600 × 600 px</strong>. JPG, PNG o WebP de hasta 3 MB.</p>
-              <div class="img__row">
-                <div class="img__preview" data-img-preview>
-                  {f.image
-                    ? <img src={imageUrl(f.image.key)} alt="" />
-                    : <span>Sin imagen</span>}
-                </div>
-                <div class="img__fields">
-                  <label class="field">
-                    <span>{f.image ? 'Cambiar imagen' : 'Subir imagen'}</span>
-                    <input type="file" name="image" accept="image/jpeg,image/png,image/webp" data-img-input />
-                  </label>
-                  <input type="hidden" name="imgW" value={f.image?.width ?? ''} data-img-w />
-                  <input type="hidden" name="imgH" value={f.image?.height ?? ''} data-img-h />
-                  <label class="field">
-                    <span>Descripción de la imagen en español <em>(para personas ciegas y para Google)</em></span>
-                    <input name="altEs" maxlength="160" value={f.image?.altEs} />
-                  </label>
-                  <label class="field">
-                    <span>Descripción en inglés</span>
-                    <input name="altEn" maxlength="160" value={f.image?.altEn} />
-                  </label>
-                  {f.image && (
-                    <label class="check">
-                      <input type="checkbox" name="removeImage" />
-                      <span>Quitar la imagen</span>
+              <p class="img__hint">Se muestra grande en la página de inicio, debajo de la presentación, y lleva al mismo sitio que el botón. Tamaño recomendado: <strong>1600 × 600 px</strong>. JPG, PNG o WebP de hasta 3 MB. Cada idioma lleva su propia imagen: si no subes la de inglés, la web en inglés no muestra banner.</p>
+              {[
+                { lang: 'es', title: 'Imagen para la web en español', img: f.image, alt: f.image?.altEs, file: 'image', w: 'imgW', h: 'imgH', altName: 'altEs', rm: 'removeImage', altLabel: 'Descripción de la imagen (para personas ciegas y para Google)' },
+                { lang: 'en', title: 'Imagen para la web en inglés', img: f.imageEn, alt: f.imageEn?.alt, file: 'imageEn', w: 'imgWEn', h: 'imgHEn', altName: 'altEn', rm: 'removeImageEn', altLabel: 'Descripción de la imagen, en inglés' }
+              ].map((b) => (
+                <div class="img__row" data-img-block>
+                  <div class="img__preview" data-img-preview>
+                    {b.img ? <img src={imageUrl(b.img.key)} alt="" /> : <span>Sin imagen</span>}
+                  </div>
+                  <div class="img__fields">
+                    <p class="img__lang">{b.title}</p>
+                    <label class="field">
+                      <span>{b.img ? 'Cambiar imagen' : 'Subir imagen'}</span>
+                      <input type="file" name={b.file} accept="image/jpeg,image/png,image/webp" data-img-input />
                     </label>
-                  )}
+                    <input type="hidden" name={b.w} value={b.img?.width ?? ''} data-img-w />
+                    <input type="hidden" name={b.h} value={b.img?.height ?? ''} data-img-h />
+                    <label class="field">
+                      <span>{b.altLabel}</span>
+                      <input name={b.altName} maxlength="160" value={b.alt} />
+                    </label>
+                    {b.img && (
+                      <label class="check">
+                        <input type="checkbox" name={b.rm} />
+                        <span>Quitar esta imagen</span>
+                      </label>
+                    )}
+                  </div>
                 </div>
-              </div>
+              ))}
             </fieldset>
 
             <div class="form__actions">
@@ -273,21 +273,21 @@ const live = promos.filter((p) => statusOf(p, today) === 'active');
       f.addEventListener('submit', (e) => { if (!confirm(f.dataset.confirm!)) e.preventDefault(); })
     );
     // Vista previa de la imagen y sus medidas (para que el banner no mueva la página al cargar)
-    const input = document.querySelector<HTMLInputElement>('[data-img-input]');
-    input?.addEventListener('change', () => {
-      const file = input.files?.[0];
-      const box = document.querySelector<HTMLElement>('[data-img-preview]')!;
-      if (!file) return;
-      if (file.size > 3 * 1024 * 1024) alert('La imagen pesa más de 3 MB. Expórtala más ligera.');
-      const url = URL.createObjectURL(file);
-      const img = new Image();
-      img.onload = () => {
-        document.querySelector<HTMLInputElement>('[data-img-w]')!.value = String(img.naturalWidth);
-        document.querySelector<HTMLInputElement>('[data-img-h]')!.value = String(img.naturalHeight);
-      };
-      img.src = url;
-      img.alt = '';
-      box.replaceChildren(img);
+    document.querySelectorAll<HTMLElement>('[data-img-block]').forEach((block) => {
+      const input = block.querySelector<HTMLInputElement>('[data-img-input]')!;
+      input.addEventListener('change', () => {
+        const file = input.files?.[0];
+        if (!file) return;
+        if (file.size > 3 * 1024 * 1024) alert('La imagen pesa más de 3 MB. Expórtala más ligera.');
+        const img = new Image();
+        img.onload = () => {
+          block.querySelector<HTMLInputElement>('[data-img-w]')!.value = String(img.naturalWidth);
+          block.querySelector<HTMLInputElement>('[data-img-h]')!.value = String(img.naturalHeight);
+        };
+        img.src = URL.createObjectURL(file);
+        img.alt = '';
+        block.querySelector('[data-img-preview]')!.replaceChildren(img);
+      });
     });
 
     // Tras guardar, limpia la URL para que recargar no reenvíe el formulario
@@ -331,6 +331,8 @@ const live = promos.filter((p) => statusOf(p, today) === 'active');
   .img__h em { font-style: normal; font-weight: 400; color: var(--ink-3); }
   .img__hint { margin: 6px 0 16px; font-size: 14px; color: var(--ink-2); }
   .img__row { display: flex; flex-wrap: wrap; gap: 18px; }
+  .img__row + .img__row { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .img__lang { margin: 0; font-weight: 600; font-size: 15px; }
   .img__preview { flex: 1 1 320px; min-width: 0; aspect-ratio: 8 / 3; border-radius: 16px; border: 1px dashed var(--line-strong); background: var(--bg); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--ink-3); font-size: 14px; }
   .img__preview :global(img) { width: 100%; height: 100%; object-fit: cover; }
   .img__fields { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
