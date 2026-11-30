@@ -12,7 +12,7 @@
   "vars": {
     // Cloudflare Access protege /admin. Ambos valores son públicos (no secretos):
     // el equipo de Zero Trust y el "Application Audience (AUD) Tag" de la app de Access.
-    "CF_ACCESS_TEAM_DOMAIN": "",
-    "CF_ACCESS_AUD": ""
+    "CF_ACCESS_TEAM_DOMAIN": "shrill-smoke-6b1c.cloudflareaccess.com",
+    "CF_ACCESS_AUD": "92e843d996574ac905adc59c1644cd065b8e0e8dc7f98a73e6c35b241e3630c7"
   }
 }
