@@ -4,6 +4,8 @@ import { site, telHref } from '../config/site';
 import { ui } from '../i18n/ui';
 import { services, serviceUrl, type Lang } from '../i18n/services';
 import { enrollmentPath } from '../config/enrollment';
+import { notaryPath } from '../i18n/notary';
+import NotaryDisclaimer from './NotaryDisclaimer.astro';
 
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
@@ -24,6 +26,7 @@ const year = new Date().getFullYear();
     <nav class="ftr__svc" aria-label={t.nav.services}>
       {services.map((s) => <a href={serviceUrl(s, lang)}>{s[lang].name}</a>)}
       <a href={enrollmentPath[lang]}>{lang === 'es' ? 'Inscripción abierta' : 'Open enrollment'}</a>
+      <a href={notaryPath[lang]}>Notary Public</a>
     </nav>
     <nav class="ftr__social" aria-label={lang === 'es' ? 'Redes sociales' : 'Social media'}>
       <a href={site.social.instagram} aria-label="Instagram" rel="noopener" target="_blank"><Icon name="instagram" /></a>
@@ -31,6 +34,7 @@ const year = new Date().getFullYear();
       <a href={site.social.linkedin} aria-label="LinkedIn" rel="noopener" target="_blank"><Icon name="linkedin" /></a>
     </nav>
   </div>
+  <div class="wrap ftr__legal"><NotaryDisclaimer compact /></div>
   <div class="wrap ftr__bottom">© {year} Danaidy Silva. {t.footer.rights}</div>
 </footer>
 
@@ -45,5 +49,6 @@ const year = new Date().getFullYear();
   .ftr__social { display: flex; gap: 10px; align-items: flex-start; }
   .ftr__social a { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-strong); color: var(--plum); display: flex; align-items: center; justify-content: center; transition: background .25s, color .25s, transform .3s var(--ease); }
   .ftr__social a:hover { background: var(--plum); color: #fff; transform: translateY(-2px); }
+  .ftr__legal { padding-bottom: 20px; max-width: 900px; }
   .ftr__bottom { padding-block: 20px 40px; border-top: 1px solid var(--line); font-size: 13px; }
 </style>

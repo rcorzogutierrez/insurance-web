@@ -5,6 +5,7 @@ import Icon from './Icon.astro';
 import { site, telHref, waHref } from '../config/site';
 import { ui, thanks } from '../i18n/ui';
 import { services, type Lang } from '../i18n/services';
+import { notaryInterest } from '../i18n/notary';
 
 interface Props { lang: Lang; interest?: string; }
 const { lang, interest = '' } = Astro.props;
@@ -80,6 +81,7 @@ const formAction = thanks[lang] + actions.lead;
           <select class="f-input" name="interest" id="lead-interest">
             <option value="" selected={!interest}>{b.interestAny}</option>
             {services.map((s) => <option value={s[lang].name} data-id={s.id} selected={interest === s.id}>{s[lang].name}</option>)}
+            <option value={notaryInterest.name} data-id={notaryInterest.id} selected={interest === notaryInterest.id}>{notaryInterest.name}</option>
           </select>
         </label>
       </div>

@@ -1,0 +1,31 @@
+---
+// Franja discreta en el inicio que lleva a la página de Notary Public.
+import Icon from './Icon.astro';
+import NotaryDisclaimer from './NotaryDisclaimer.astro';
+import { notaryPath } from '../i18n/notary';
+import type { Lang } from '../i18n/services';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const t = lang === 'es'
+  ? { q: '¿Necesitas notarizar un documento?', a: 'También soy Notary Public. Voy a tu casa u oficina, con cita.', cta: 'Ver servicio' }
+  : { q: 'Need a document notarized?', a: 'I am also a Notary Public. I come to your home or office, by appointment.', cta: 'See service' };
+---
+<section class="wrap nb reveal" aria-label="Notary Public">
+  <div class="nb__box">
+    <div class="nb__txt">
+      <p class="nb__q">{t.q}</p>
+      <p class="nb__a">{t.a}</p>
+    </div>
+    <a class="nb__link" href={notaryPath[lang]}>{t.cta}<Icon name="arrow" size={16} /></a>
+  </div>
+  <div class="nb__legal"><NotaryDisclaimer compact /></div>
+</section>
+<style>
+  .nb { padding-bottom: clamp(56px, 7vw, 96px); }
+  .nb__box { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; padding: 28px 32px; border-radius: 24px; border: 1px solid var(--line-strong); background: var(--surface); }
+  .nb__q { margin: 0 0 4px; font-family: var(--serif); font-variation-settings: 'opsz' 144; font-size: clamp(22px, 2.2vw, 28px); letter-spacing: -0.015em; }
+  .nb__a { margin: 0; color: var(--ink-2); }
+  .nb__link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; color: var(--plum); text-decoration: underline; text-underline-offset: 5px; text-decoration-color: rgba(91, 42, 134, .35); }
+  .nb__link:hover { text-decoration-color: var(--plum); }
+  .nb__legal { margin-top: 12px; padding-inline: 4px; }
+</style>

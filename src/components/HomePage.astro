@@ -4,6 +4,7 @@ import Hero from './Hero.astro';
 import PromoFeature from './PromoFeature.astro';
 import Coverage from './Coverage.astro';
 import HowAbout from './HowAbout.astro';
+import NotaryBand from './NotaryBand.astro';
 import Booking from './Booking.astro';
 import { ui, home } from '../i18n/ui';
 import type { Lang } from '../i18n/services';
@@ -17,6 +18,7 @@ const other: Lang = lang === 'es' ? 'en' : 'es';
   <Hero lang={lang} />
   <PromoFeature lang={lang} />
   <Coverage lang={lang} />
+  <NotaryBand lang={lang} />
   <HowAbout lang={lang} />
   <Booking lang={lang} />
 </Base>
