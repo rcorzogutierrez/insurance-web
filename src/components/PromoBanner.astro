@@ -8,8 +8,10 @@ const closeLabel = lang === 'es' ? 'Cerrar aviso' : 'Dismiss';
 ---
 <div class="promo" data-promo data-lang={lang} hidden>
   <div class="wrap promo__in">
-    <p class="promo__text" data-promo-text></p>
-    <a class="promo__cta" data-promo-cta href="#agenda"></a>
+    <a class="promo__link" data-promo-link href="#agenda">
+      <span class="promo__text" data-promo-text></span>
+      <span class="promo__cta" data-promo-cta></span>
+    </a>
     <button class="promo__close" type="button" aria-label={closeLabel} data-promo-close>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
     </button>
@@ -19,14 +21,27 @@ const closeLabel = lang === 'es' ? 'Cerrar aviso' : 'Dismiss';
 <style>
   .promo { background: var(--plum); color: #fff; overflow: hidden; }
   .promo:not([hidden]) { animation: promo-in .6s var(--ease) both; }
-  .promo__in { display: flex; align-items: center; justify-content: center; gap: 8px 18px; min-height: 48px; padding-block: 8px; flex-wrap: wrap; position: relative; padding-right: 56px; }
-  .promo__text { margin: 0; font-size: 15px; text-align: center; text-wrap: balance; }
-  .promo__cta { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 14px; border-radius: 999px; background: #fff; color: var(--ink); font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap; transition: transform .3s var(--ease); }
+  .promo__in { position: relative; padding-right: 56px; }
+  .promo__link { display: flex; align-items: center; justify-content: center; gap: 8px 18px; flex-wrap: wrap; min-height: 48px; padding-block: 8px; color: #fff; text-decoration: none; }
+  .promo__link:hover { color: #fff; }
+  .promo__text { font-size: 15px; text-align: center; text-wrap: balance; }
+  .promo__cta { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 14px; border-radius: 999px; background: #fff; color: var(--ink); font-weight: 600; font-size: 14px; white-space: nowrap; transition: transform .3s var(--ease); }
   .promo__cta::after { content: '→'; }
-  .promo__cta:hover { color: var(--ink); transform: translateX(2px); }
+  .promo__link:hover .promo__cta { transform: translateX(2px); }
   .promo__close { position: absolute; right: var(--gutter); top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; }
   .promo__close:hover { background: rgba(255, 255, 255, .14); }
-  .promo__close:focus-visible, .promo__cta:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .promo__close:focus-visible, .promo__link:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+  /* Celular: una franja fina; toda la franja es el enlace, sin botón. */
+  @media (max-width: 700px) {
+    .promo__in { padding-right: 44px; }
+    .promo__link { display: block; min-height: 0; padding-block: 9px; font-size: 13.5px; line-height: 1.4; }
+    .promo__text { font-size: inherit; text-align: left; text-wrap: pretty; }
+    .promo__cta { display: inline; min-height: 0; padding: 0; margin-left: 4px; background: none; color: #fff; font-size: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255, 255, 255, .5); white-space: nowrap; }
+    .promo__cta::after { content: ' →'; }
+    .promo__close { right: 6px; width: 36px; height: 36px; }
+    .promo__close svg { width: 16px; height: 16px; }
+  }
   @keyframes promo-in { from { max-height: 0; opacity: 0; } to { max-height: 160px; opacity: 1; } }
 </style>
 
@@ -40,9 +55,8 @@ const closeLabel = lang === 'es' ? 'Cerrar aviso' : 'Dismiss';
         const p = promos.find((x) => x.text && !seen(x.id));
         if (!p) return;
         box.querySelector('[data-promo-text]')!.textContent = p.text;
-        const cta = box.querySelector<HTMLAnchorElement>('[data-promo-cta]')!;
-        cta.textContent = p.cta;
-        cta.href = p.href;
+        box.querySelector('[data-promo-cta]')!.textContent = p.cta;
+        box.querySelector<HTMLAnchorElement>('[data-promo-link]')!.href = p.href;
         box.hidden = false;
         box.querySelector('[data-promo-close]')!.addEventListener('click', () => {
           box.hidden = true;
