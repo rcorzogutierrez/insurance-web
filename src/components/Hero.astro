@@ -15,7 +15,7 @@ const t = ui[lang];
     </h1>
     <p class="hero__sub hero__fade">{t.hero.sub}</p>
     <div class="hero__ctas hero__fade">
-      <a class="btn" href="#agenda">{t.hero.cta}<Icon name="arrow" size={18} /></a>
+      <a class="btn" href="#agenda" data-hero-cta>{t.hero.cta}<Icon name="arrow" size={18} /></a>
       <a class="hero__call" href={telHref}>{t.hero.call} · {site.phoneDisplay}</a>
     </div>
     <p class="hero__lic hero__fade">{t.licensed}{site.license && ` · ${t.licenseNo} ${site.license}`}</p>
