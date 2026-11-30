@@ -24,7 +24,7 @@ const leadInput = z
     submissionId: text(64),
     startedAt: text(20),
     // Campo trampa: los humanos no lo ven.
-    website: z.string().optional(),
+    hp_b7: z.string().optional(),
     'cf-turnstile-response': z.string().max(2048).optional()
   })
   .refine((d) => Boolean(d.email || d.phone), { path: ['phone'], message: 'contact' });
@@ -77,9 +77,10 @@ export const server = {
     input: leadInput,
     handler: async (input, ctx) => {
       // 1. Antispam barato primero
-      if (input.website) return silentOk();
+      // (Se anota en los logs del Worker para poder revisar envíos que no llegan al CRM.)
+      if (input.hp_b7) { console.warn('Envío descartado: campo trampa lleno', input.submissionId); return silentOk(); }
       const started = Number(input.startedAt);
-      if (started && Date.now() - started < MIN_FILL_MS) return silentOk();
+      if (started && Date.now() - started < MIN_FILL_MS) { console.warn('Envío descartado: demasiado rápido', input.submissionId); return silentOk(); }
 
       let ip: string | undefined;
       try { ip = ctx.clientAddress; } catch { ip = ctx.request.headers.get('cf-connecting-ip') ?? undefined; }
@@ -123,6 +124,7 @@ export const server = {
       }
 
       if (res.status === 200 || res.status === 201) {
+        console.log(`CRM intake ${res.status}`, payload.submissionId, payload.page);
         return { ok: true as const, duplicate: res.status === 200 };
       }
       const detail = await res.text().catch(() => '');
