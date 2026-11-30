@@ -1,0 +1,28 @@
+---
+// Enlaces a las redes de Danaidy, con nombre visible (no solo íconos).
+import Icon from './Icon.astro';
+import { site } from '../config/site';
+import type { Lang } from '../i18n/services';
+interface Props { lang: Lang; label?: string; class?: string; }
+const { lang, label, class: cls } = Astro.props;
+const nets = [
+  { k: 'instagram', name: 'Instagram', href: site.social.instagram },
+  { k: 'facebook', name: 'Facebook', href: site.social.facebook },
+  { k: 'linkedin', name: 'LinkedIn', href: site.social.linkedin }
+] as const;
+---
+<div class:list={['soc', cls]}>
+  {label && <p class="soc__label">{label}</p>}
+  <ul class="soc__list" aria-label={lang === 'es' ? 'Redes sociales' : 'Social media'}>
+    {nets.map((n) => (
+      <li><a class="soc__a" href={n.href} target="_blank" rel="noopener"><Icon name={n.k} size={18} />{n.name}</a></li>
+    ))}
+  </ul>
+</div>
+<style>
+  .soc__label { margin: 0 0 10px; font-size: 15px; color: var(--ink-2); }
+  .soc__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .soc__a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px 8px 12px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font-weight: 600; font-size: 15px; text-decoration: none; transition: border-color .25s, background .25s, transform .3s var(--ease); }
+  .soc__a :global(svg) { color: var(--plum); }
+  .soc__a:hover { border-color: var(--plum); background: var(--plum-light); color: var(--ink); transform: translateY(-1px); }
+</style>

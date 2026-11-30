@@ -3,6 +3,7 @@
 import { actions } from 'astro:actions';
 import Base from '../layouts/Base.astro';
 import Icon from './Icon.astro';
+import Social from './Social.astro';
 import { site, telHref, waHref } from '../config/site';
 import { ui, home, thanks } from '../i18n/ui';
 import type { Lang } from '../i18n/services';
@@ -35,6 +36,7 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex');
         <a class="ty__link" href={waHref(b.waText)} target="_blank" rel="noopener"><Icon name="whatsapp" size={18} />WhatsApp</a>
         <a class="ty__link" href={telHref}><Icon name="phone" size={18} />{site.phoneDisplay}</a>
       </div>
+      {ok && <Social lang={lang} label={b.follow} class="ty__soc" />}
     </div>
   </section>
 </Base>
@@ -48,4 +50,6 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex');
   .ty__p { margin: 18px auto 32px; color: var(--ink-2); max-width: 46ch; font-size: 18px; }
   .ty__ctas { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 22px; }
   .ty__link { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+  .ty__card :global(.ty__soc) { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .ty__card :global(.ty__soc .soc__list) { justify-content: center; }
 </style>

@@ -6,6 +6,7 @@ import { site, telHref, waHref } from '../config/site';
 import { ui, thanks } from '../i18n/ui';
 import { services, type Lang } from '../i18n/services';
 import { notaryInterest } from '../i18n/notary';
+import Social from './Social.astro';
 
 interface Props { lang: Lang; interest?: string; }
 const { lang, interest = '' } = Astro.props;
@@ -101,6 +102,7 @@ const formAction = thanks[lang] + actions.lead;
 
       <button class="btn book__submit" type="submit">{b.submit}</button>
       <p class="f-status" role="status" aria-live="polite"></p>
+      <div class="f-follow" data-follow hidden><Social lang={lang} label={b.follow} /></div>
       <p class="f-alert" role="alert"></p>
       <p class="f-note">{b.privacy}</p>
     </form>
@@ -156,6 +158,7 @@ const formAction = thanks[lang] + actions.lead;
   .book__submit { width: 100%; margin-top: 10px; min-height: 56px; }
   .f-status, .f-alert { margin: 14px 0 0; font-size: 15px; padding: 14px 16px; border-radius: 14px; }
   .f-status { background: var(--tint); }
+  .f-follow { margin-top: 16px; }
   .f-alert { background: var(--danger-bg); color: var(--danger-ink); }
   .f-status:empty, .f-alert:empty { display: none; }
   .f-note { margin: 12px 0 0; font-size: 13px; color: var(--ink-3); }
@@ -202,6 +205,7 @@ const formAction = thanks[lang] + actions.lead;
       form.querySelectorAll<HTMLElement>('[data-err]').forEach((e) => (e.textContent = ''));
       ['name', 'phone', 'email'].forEach((n) => field(n).removeAttribute('aria-invalid'));
       status.textContent = ''; alertBox.textContent = '';
+      form.querySelector<HTMLElement>('[data-follow]')!.hidden = true;
     };
     const fieldError = (n: string, msg: string) => {
       field(n).setAttribute('aria-invalid', 'true');
@@ -232,6 +236,7 @@ const formAction = thanks[lang] + actions.lead;
         form.reset(); fresh(); resetTurnstile();
         btn.textContent = d.msgSubmit!;
         status.textContent = d.msgOk!;
+        form.querySelector<HTMLElement>('[data-follow]')!.hidden = false;
         (window as any).dataLayer?.push({ event: 'generate_lead' });
         return;
       }

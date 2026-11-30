@@ -40,7 +40,8 @@ export const ui = {
     about: {
       quote: '“Mi trabajo es que entiendas tu seguro antes de firmarlo, no después.”',
       role: 'Agente de seguros',
-      body: 'Ayudo a familias y negocios del sur de Florida a entender sus opciones y elegir con confianza, en español o en inglés. Comparo varias aseguradoras para que no tengas que hacerlo tú.'
+      body: 'Ayudo a familias y negocios del sur de Florida a entender sus opciones y elegir con confianza, en español o en inglés. Comparo varias aseguradoras para que no tengas que hacerlo tú.',
+      follow: 'En mis redes comparto consejos de seguros y fechas importantes.'
     },
     booking: {
       title: 'Reserva tu cita',
@@ -65,6 +66,7 @@ export const ui = {
       errEmail: 'Revisa el correo: parece incompleto.',
       privacy: 'Solo uso tus datos para contactarte sobre tu cita.',
       thanksTitle: '¡Gracias!',
+      follow: 'Mientras te contacto, sígueme en redes:',
       thanksErrTitle: 'No se pudo enviar',
       back: 'Volver al formulario',
       home: 'Volver al inicio',
@@ -118,7 +120,8 @@ export const ui = {
     about: {
       quote: '“My job is to make sure you understand your policy before you sign it, not after.”',
       role: 'Insurance agent',
-      body: 'I help South Florida families and businesses understand their options and choose with confidence, in English or Spanish. I compare several carriers so you don’t have to.'
+      body: 'I help South Florida families and businesses understand their options and choose with confidence, in English or Spanish. I compare several carriers so you don’t have to.',
+      follow: 'On social media I share insurance tips and key dates.'
     },
     booking: {
       title: 'Book your call',
@@ -143,6 +146,7 @@ export const ui = {
       errEmail: 'Check the email: it looks incomplete.',
       privacy: 'I only use your details to contact you about your appointment.',
       thanksTitle: 'Thank you!',
+      follow: 'While you wait for my call, follow me:',
       thanksErrTitle: 'Couldn’t send',
       back: 'Back to the form',
       home: 'Back to home',
