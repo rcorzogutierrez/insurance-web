@@ -1,38 +1,22 @@
 ---
-// Banner gráfico de la promoción activa (si tiene imagen). Va en la página de inicio.
+// Banner gráfico de la promoción activa (si tiene imagen en este idioma). Va en la página de inicio.
 import type { Lang } from '../i18n/services';
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
+const promo = (Astro.locals.promos ?? []).find((p) => p.image);
 ---
-<section class="wrap pf" data-promo-feature data-lang={lang} hidden aria-label={lang === 'es' ? 'Promoción' : 'Promotion'}>
-  <a class="pf__link" data-pf-link href="#agenda">
-    <img class="pf__img" data-pf-img alt="" decoding="async" />
-  </a>
-</section>
+{promo?.image && (
+  <section class="wrap pf" aria-label={lang === 'es' ? 'Promoción' : 'Promotion'}>
+    <a class="pf__link" href={promo.href}>
+      <img class="pf__img" src={promo.image.src} alt={promo.image.alt} width={promo.image.width} height={promo.image.height} loading="lazy" decoding="async" />
+    </a>
+  </section>
+)}
 
 <style>
   .pf { padding-bottom: clamp(48px, 6vw, 80px); margin-top: clamp(-56px, -3.5vw, -24px); }
-  .pf:not([hidden]) { animation: pf-in .9s var(--ease) both; }
   .pf__link { display: block; border-radius: 28px; overflow: hidden; box-shadow: 0 36px 70px -44px rgba(36, 18, 47, .55); transition: transform .5s var(--ease), box-shadow .5s var(--ease); }
   .pf__link:hover { transform: translateY(-4px); box-shadow: 0 46px 80px -44px rgba(36, 18, 47, .6); }
   .pf__link:focus-visible { outline-offset: 6px; border-radius: 28px; }
   .pf__img { width: 100%; height: auto; display: block; background: var(--tint); }
-  @keyframes pf-in { from { opacity: 0; transform: translateY(24px) scale(.98); } to { opacity: 1; transform: none; } }
 </style>
-
-<script>
-  import { getPromos } from '../scripts/promos';
-  const box = document.querySelector<HTMLElement>('[data-promo-feature]');
-  if (box) {
-    getPromos(box.dataset.lang ?? 'es').then((promos) => {
-      const p = promos.find((x) => x.image);
-      if (!p?.image) return;
-      const img = box.querySelector<HTMLImageElement>('[data-pf-img]')!;
-      if (p.image.width && p.image.height) { img.width = p.image.width; img.height = p.image.height; }
-      img.alt = p.image.alt;
-      img.src = p.image.src;
-      box.querySelector<HTMLAnchorElement>('[data-pf-link]')!.href = p.href;
-      box.hidden = false;
-    });
-  }
-</script>

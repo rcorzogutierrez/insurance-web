@@ -16,6 +16,14 @@
   --plum-light: #F3EAF8;
   --on-dark: #F6EEF9;
   --on-dark-2: #CDBBD9;
+  --on-dark-3: #DCCDE7;      /* texto secundario sobre la columna oscura */
+  --tint-col: #F0E5F6;       /* columnas cerradas de Coberturas */
+  --tint-hover: #E2D0EE;     /* columna al pasar el cursor */
+  --tint-select: #E4D3F2;    /* texto seleccionado */
+  --ink-glyph: #3A2350;      /* ícono grande dentro de la columna oscura */
+  --cream: #F3E9D6;          /* letra del sello "Hablamos tu idioma" */
+  --arch-1: #FCF9FD; --arch-2: #F3EBF8; --arch-3: #E6D9EF; /* fondo del arco de la foto */
+  --danger: #B42318; --danger-bg: #FDECEA; --danger-ink: #7A1B12;
   --serif: 'Fraunces Variable', Georgia, serif;
   --sans: 'Instrument Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --gutter: clamp(20px, 5vw, 64px);
@@ -40,7 +48,7 @@ h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
 a { color: var(--plum); text-underline-offset: 4px; }
 a:hover { color: var(--ink); }
-::selection { background: #E4D3F2; color: var(--ink); }
+::selection { background: var(--tint-select); color: var(--ink); }
 :focus-visible { outline: 2px solid var(--plum); outline-offset: 3px; border-radius: 6px; }
 /* Sobre fondos oscuros el morado no se ve: el foco pasa a claro */
 .book :focus-visible, .acc__p.is-open :focus-visible { outline-color: var(--on-dark); }
@@ -50,10 +58,10 @@ a:hover { color: var(--ink); }
 .skip:focus { top: 12px; }
 [id] { scroll-margin-top: 88px; }
 
-html { scrollbar-color: #CDBBD9 var(--bg); }
+html { scrollbar-color: var(--line-strong) var(--bg); }
 ::-webkit-scrollbar { width: 12px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: #CDBBD9; border-radius: 999px; border: 3px solid var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 999px; border: 3px solid var(--bg); }
 
 .wrap { max-width: var(--max); margin: 0 auto; padding-inline: var(--gutter); }
 .section { padding-block: clamp(64px, 8vw, 112px); }
@@ -91,7 +99,13 @@ html { font-optical-sizing: auto; }
 .js .reveal.is-in { opacity: 1; transform: none; filter: none; }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Sin desplazamientos, zooms ni desenfoques; los cambios de estado se notan con fundidos cortos. */
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-  .js .reveal { opacity: 1; transform: none; filter: none; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+    transition-property: opacity, color, background-color, border-color, outline-color, text-decoration-color, visibility !important;
+    transition-duration: .2s !important; transition-delay: 0s !important;
+  }
+  .js .reveal { transform: none; filter: none; }
 }
+

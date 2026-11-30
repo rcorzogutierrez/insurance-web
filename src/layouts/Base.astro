@@ -2,6 +2,8 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import PromoBanner from '../components/PromoBanner.astro';
+import { loadPromos, publicPromos, type PublicPromo } from '../lib/promos';
+import frauncesUrl from '@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2?url';
 import Footer from '../components/Footer.astro';
 import { site } from '../config/site';
 import { ui } from '../i18n/ui';
@@ -17,6 +19,14 @@ interface Props {
 }
 
 const { lang, title, description, altPath, jsonLd = [] } = Astro.props;
+
+// Promociones del día, ya incluidas en el HTML: así no aparecen tarde ni mueven la página.
+let promos: PublicPromo[] = [];
+if (!Astro.isPrerendered) {
+  try { promos = publicPromos(await loadPromos(), lang); } catch (err) { console.error('No se pudieron leer las promociones', err); }
+  Astro.response.headers.set('Cache-Control', 'public, max-age=60');
+}
+Astro.locals.promos = promos;
 const t = ui[lang];
 const other: Lang = lang === 'es' ? 'en' : 'es';
 const canonical = new URL(Astro.url.pathname, site.url).href;
@@ -53,6 +63,7 @@ const agent = {
 <html lang={t.htmlLang}>
 <head>
   <meta charset="utf-8" />
+  <link rel="preload" href={frauncesUrl} as="font" type="font/woff2" crossorigin />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
   <meta name="description" content={description} />
@@ -79,7 +90,7 @@ const agent = {
 </head>
 <body>
   <a class="skip" href="#contenido">{lang === 'es' ? 'Saltar al contenido' : 'Skip to content'}</a>
-  <PromoBanner lang={lang} />
+  <PromoBanner lang={lang} promo={promos.find((p) => p.text)} />
   <Header lang={lang} altPath={altPath} />
   <main id="contenido" tabindex="-1">
     <slot />

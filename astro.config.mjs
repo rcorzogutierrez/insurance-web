@@ -2,6 +2,14 @@ import { defineConfig, envField } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
 import sitemap from '@astrojs/sitemap';
 import { site } from './src/config/site.ts';
+import { services } from './src/i18n/services.ts';
+
+// Las páginas públicas se generan al pedirlas (traen la promoción del día),
+// así que se listan aquí para que entren al sitemap.
+const publicPaths = [
+  '/', '/en/', '/inscripcion-abierta/', '/en/open-enrollment/', '/notary-public/', '/en/notary-public/',
+  ...services.flatMap((s) => [`/seguros/${s.es.slug}/`, `/en/insurance/${s.en.slug}/`])
+];
 
 export default defineConfig({
   site: site.url,
@@ -28,5 +36,8 @@ export default defineConfig({
   },
   // Las alternativas de idioma (hreflang) van en el <head> de cada página,
   // porque las URLs de servicios cambian de slug entre idiomas.
-  integrations: [sitemap({ filter: (page) => !/\/(gracias|en\/thanks|admin)\/$/.test(page) })]
+  integrations: [sitemap({
+    customPages: publicPaths.map((p) => new URL(p, site.url).href),
+    filter: (page) => !/\/(gracias|en\/thanks|admin)\/$/.test(page)
+  })]
 });

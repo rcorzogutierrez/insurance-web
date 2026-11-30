@@ -1,26 +1,38 @@
 ---
-// Franja de promoción. El HTML de las páginas es estático, así que la promoción
-// activa se pide al cargar (/api/promos.json) y se muestra solo entre sus fechas.
+// Franja de promoción. Llega ya dentro del HTML desde el servidor (sin saltos al cargar).
 import type { Lang } from '../i18n/services';
-interface Props { lang: Lang; }
-const { lang } = Astro.props;
+import type { PublicPromo } from '../lib/promos';
+interface Props { lang: Lang; promo?: PublicPromo; }
+const { lang, promo } = Astro.props;
 const closeLabel = lang === 'es' ? 'Cerrar aviso' : 'Dismiss';
 ---
-<aside class="promo" data-promo data-lang={lang} aria-label={lang === 'es' ? 'Aviso' : 'Notice'} hidden>
-  <div class="wrap promo__in">
-    <a class="promo__link" data-promo-link href="#agenda">
-      <span class="promo__text" data-promo-text></span>
-      <span class="promo__cta" data-promo-cta></span>
-    </a>
-    <button class="promo__close" type="button" aria-label={closeLabel} data-promo-close>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-    </button>
-  </div>
-</aside>
+{promo && (
+  <aside class="promo" data-promo data-id={promo.id} aria-label={lang === 'es' ? 'Aviso' : 'Notice'}>
+    <div class="wrap promo__in">
+      <a class="promo__link" href={promo.href}>
+        <span class="promo__text">{promo.text}</span>
+        {promo.cta && <span class="promo__cta">{promo.cta}</span>}
+      </a>
+      <button class="promo__close" type="button" aria-label={closeLabel} data-promo-close>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
+  </aside>
+)}
+{promo && (
+  <script is:inline>
+    // Si ya la cerró en esta visita, se oculta antes de pintar la página.
+    (function () { var b = document.currentScript.previousElementSibling;
+      try { if (sessionStorage.getItem('promo-x-' + b.dataset.id) === '1') b.hidden = true; } catch (e) {}
+      b.querySelector('[data-promo-close]').addEventListener('click', function () {
+        b.hidden = true; try { sessionStorage.setItem('promo-x-' + b.dataset.id, '1'); } catch (e) {}
+      });
+    })();
+  </script>
+)}
 
 <style>
   .promo { background: var(--plum); color: #fff; overflow: hidden; }
-  .promo:not([hidden]) { animation: promo-in .6s var(--ease) both; }
   .promo__in { position: relative; padding-right: 56px; }
   .promo__link { display: flex; align-items: center; justify-content: center; gap: 6px 14px; flex-wrap: wrap; min-height: 44px; padding-block: 8px; color: #fff; text-decoration: none; }
   .promo__link:hover { color: #fff; }
@@ -43,27 +55,4 @@ const closeLabel = lang === 'es' ? 'Cerrar aviso' : 'Dismiss';
     .promo__close { right: 6px; width: 36px; height: 36px; }
     .promo__close svg { width: 16px; height: 16px; }
   }
-  @keyframes promo-in { from { max-height: 0; opacity: 0; } to { max-height: 160px; opacity: 1; } }
 </style>
-
-<script>
-  import { getPromos } from '../scripts/promos';
-  const box = document.querySelector<HTMLElement>('[data-promo]');
-  if (box) {
-    const seen = (id: string) => { try { return sessionStorage.getItem(`promo-x-${id}`) === '1'; } catch { return false; } };
-    getPromos(box.dataset.lang ?? 'es')
-      .then((promos) => {
-        const p = promos.find((x) => x.text && !seen(x.id));
-        if (!p) return;
-        box.querySelector('[data-promo-text]')!.textContent = p.text;
-        box.querySelector('[data-promo-cta]')!.textContent = p.cta;
-        box.querySelector<HTMLAnchorElement>('[data-promo-link]')!.href = p.href;
-        box.hidden = false;
-        box.querySelector('[data-promo-close]')!.addEventListener('click', () => {
-          box.hidden = true;
-          try { sessionStorage.setItem(`promo-x-${p.id}`, '1'); } catch {}
-        });
-      })
-      .catch(() => {});
-  }
-</script>

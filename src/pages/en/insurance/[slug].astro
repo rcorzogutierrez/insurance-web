@@ -1,10 +1,8 @@
 ---
 import ServicePage from '../../../components/ServicePage.astro';
-import { services, type Service } from '../../../i18n/services';
-
-export function getStaticPaths() {
-  return services.map((service) => ({ params: { slug: service.en.slug }, props: { service } }));
-}
-const { service } = Astro.props as { service: Service };
+import { services } from '../../../i18n/services';
+export const prerender = false; // trae la promoción del día
+const service = services.find((s) => s.en.slug === Astro.params.slug);
+if (!service) return new Response(null, { status: 404 });
 ---
 <ServicePage lang="en" service={service} />

@@ -84,3 +84,23 @@ export function promoHref(p: Promo, lang: Lang) {
 export const slugify = (s: string) =>
   s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
     .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+
+/** Lo que ve el visitante: texto, enlace e imagen del idioma pedido (nunca la imagen de otro idioma). */
+export type PublicPromo = {
+  id: string; text: string; cta: string; href: string;
+  image?: { src: string; alt: string; width?: number; height?: number };
+};
+
+export function publicPromos(list: Promo[], lang: Lang): PublicPromo[] {
+  return activePromos(list)
+    .map((p) => {
+      const img = lang === 'en'
+        ? (p.imageEn && { key: p.imageEn.key, alt: p.imageEn.alt, width: p.imageEn.width, height: p.imageEn.height })
+        : (p.image && { key: p.image.key, alt: p.image.altEs, width: p.image.width, height: p.image.height });
+      return {
+        id: p.id, text: p[lang].text, cta: p[lang].cta, href: promoHref(p, lang),
+        ...(img ? { image: { src: imageUrl(img.key), alt: img.alt || p[lang].text, width: img.width, height: img.height } } : {})
+      };
+    })
+    .filter((p) => p.text || p.image);
+}
