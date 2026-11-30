@@ -97,7 +97,7 @@ const formAction = thanks[lang] + actions.lead;
         <label>Website <input name="website" tabindex="-1" autocomplete="off" /></label>
       </div>
 
-      <div class="f-turnstile cf-turnstile" data-sitekey={PUBLIC_TURNSTILE_SITEKEY} data-language={lang} data-theme="light" data-size="flexible"></div>
+      <div class="f-turnstile cf-turnstile" data-sitekey={PUBLIC_TURNSTILE_SITEKEY} data-language={lang} data-theme="light" data-size="flexible" data-appearance="interaction-only"></div>
 
       <button class="btn book__submit" type="submit">{b.submit}</button>
       <p class="f-status" role="status" aria-live="polite"></p>
@@ -150,7 +150,9 @@ const formAction = thanks[lang] + actions.lead;
   .f-err { display: block; margin-top: 6px; font-size: 14px; color: #B42318; }
   .f-err:empty { display: none; }
   .f-trap { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
-  .f-turnstile { margin: 8px 0 4px; min-height: 65px; }
+  /* Solo aparece si Cloudflare necesita que la persona toque algo */
+  .f-turnstile { margin: 8px 0 4px; }
+  .f-turnstile:empty { margin: 0; }
   .book__submit { width: 100%; margin-top: 10px; min-height: 56px; }
   .f-status, .f-alert { margin: 14px 0 0; font-size: 15px; padding: 14px 16px; border-radius: 14px; }
   .f-status { background: var(--tint); }
