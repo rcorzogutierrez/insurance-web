@@ -3,7 +3,8 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import PromoBanner from '../components/PromoBanner.astro';
 import { loadPromos, publicPromos, type PublicPromo } from '../lib/promos';
-import serifUrl from '@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url';
+import serifUrl from '../assets/fonts/newsreader-titulos.woff2?url';
+import sansUrl from '../assets/fonts/instrument-sans.woff2?url';
 import Footer from '../components/Footer.astro';
 import { site } from '../config/site';
 import { ui } from '../i18n/ui';
@@ -64,6 +65,7 @@ const agent = {
 <head>
   <meta charset="utf-8" />
   <link rel="preload" href={serifUrl} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
   <meta name="description" content={description} />

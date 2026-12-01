@@ -8,7 +8,7 @@ const promo = (Astro.locals.promos ?? []).find((p) => p.image);
 {promo?.image && (
   <section class="wrap pf" aria-label={lang === 'es' ? 'Promoción' : 'Promotion'}>
     <a class="pf__link" href={promo.href}>
-      <img class="pf__img" src={promo.image.src} alt={promo.image.alt} width={promo.image.width} height={promo.image.height} loading="lazy" decoding="async" />
+      <img class="pf__img" src={promo.image.src} srcset={promo.image.srcset} sizes="(max-width: 1120px) 92vw, 1072px" alt={promo.image.alt} width={promo.image.width} height={promo.image.height} loading="lazy" decoding="async" />
     </a>
   </section>
 )}

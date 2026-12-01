@@ -46,6 +46,8 @@ const promoInput = z
     altEn: z.string().trim().max(160).optional(),
     removeImage: z.boolean().optional(),
     imageEn: z.instanceof(File).optional(),
+    imageSm: z.instanceof(File).optional(),
+    imageSmEn: z.instanceof(File).optional(),
     imgWEn: z.coerce.number().int().min(1).max(10000).optional(),
     imgHEn: z.coerce.number().int().min(1).max(10000).optional(),
     removeImageEn: z.boolean().optional()
@@ -64,35 +66,44 @@ export const admin = {
       const prev = list.find((p) => p.id === id);
 
       // Banners (uno por idioma): nuevo archivo, quitar el actual, o dejarlo como está
-      async function handle<T extends { key: string }>(
-        prevImg: T | undefined, upload: File | undefined, remove: boolean | undefined, tag: string
-      ): Promise<{ key: string } | null | undefined> {
-        const file = upload && upload.size > 0 ? upload : null;
-        if (file) {
-          if (!(IMAGE_TYPES as readonly string[]).includes(file.type) || !(await isRealImage(file))) {
-            throw new ActionError({ code: 'BAD_REQUEST', message: 'image-type' });
-          }
-          if (file.size > IMAGE_MAX_BYTES) throw new ActionError({ code: 'BAD_REQUEST', message: 'image-size' });
-          const key = `img-${id}${tag}-${Date.now()}`;
-          await putImage(key, file);
-          if (prevImg) await deleteImage(prevImg.key);
-          return { key };
+      async function check(file: File) {
+        if (!(IMAGE_TYPES as readonly string[]).includes(file.type) || !(await isRealImage(file))) {
+          throw new ActionError({ code: 'BAD_REQUEST', message: 'image-type' });
         }
-        if (remove && prevImg) { await deleteImage(prevImg.key); return null; }
+        if (file.size > IMAGE_MAX_BYTES) throw new ActionError({ code: 'BAD_REQUEST', message: 'image-size' });
+      }
+      async function handle<T extends { key: string; keySm?: string }>(
+        prevImg: T | undefined, upload: File | undefined, small: File | undefined, remove: boolean | undefined, tag: string
+      ): Promise<{ key: string; keySm?: string } | null | undefined> {
+        const file = upload && upload.size > 0 ? upload : null;
+        const sm = small && small.size > 0 ? small : null;
+        const drop = async () => { if (prevImg) { await deleteImage(prevImg.key); if (prevImg.keySm) await deleteImage(prevImg.keySm); } };
+        if (file) {
+          await check(file);
+          if (sm) await check(sm);
+          const stamp = Date.now();
+          const key = `img-${id}${tag}-${stamp}`;
+          await putImage(key, file);
+          let keySm: string | undefined;
+          if (sm) { keySm = `img-${id}${tag}-sm-${stamp}`; await putImage(keySm, sm); }
+          await drop();
+          return { key, ...(keySm ? { keySm } : {}) };
+        }
+        if (remove && prevImg) { await drop(); return null; }
         return undefined; // sin cambios
       }
 
-      const esRes = await handle(prev?.image, input.image, input.removeImage, '');
+      const esRes = await handle(prev?.image, input.image, input.imageSm, input.removeImage, '');
       let image: Promo['image'] =
         esRes === null ? undefined
-        : esRes ? { key: esRes.key, width: input.imgW, height: input.imgH, altEs: '', altEn: '' }
+        : esRes ? { ...esRes, width: input.imgW, height: input.imgH, altEs: '', altEn: '' }
         : prev?.image;
       if (image) image = { ...image, altEs: input.altEs ?? '', altEn: '' };
 
-      const enRes = await handle(prev?.imageEn, input.imageEn, input.removeImageEn, '-en');
+      const enRes = await handle(prev?.imageEn, input.imageEn, input.imageSmEn, input.removeImageEn, '-en');
       let imageEn: Promo['imageEn'] =
         enRes === null ? undefined
-        : enRes ? { key: enRes.key, width: input.imgWEn, height: input.imgHEn, alt: '' }
+        : enRes ? { ...enRes, width: input.imgWEn, height: input.imgHEn, alt: '' }
         : prev?.imageEn;
       if (imageEn) imageEn = { ...imageEn, alt: input.altEn ?? '' };
 
@@ -140,8 +151,9 @@ export const admin = {
       const list = await loadPromos();
       const gone = list.find((p) => p.id === id);
       await savePromos(list.filter((p) => p.id !== id));
-      if (gone?.image) await deleteImage(gone.image.key);
-      if (gone?.imageEn) await deleteImage(gone.imageEn.key);
+      for (const img of [gone?.image, gone?.imageEn]) {
+        if (img) { await deleteImage(img.key); if (img.keySm) await deleteImage(img.keySm); }
+      }
       return { id, removed: true as const };
     }
   })

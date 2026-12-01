@@ -191,8 +191,8 @@ const live = promos.filter((p) => statusOf(p, today) === 'active');
               <legend class="img__h">Banner con imagen <em>(opcional)</em></legend>
               <p class="img__hint">Se muestra grande en la página de inicio, debajo de la presentación, y lleva al mismo sitio que el botón. Tamaño recomendado: <strong>1600 × 600 px</strong>. JPG, PNG o WebP de hasta 3 MB. Cada idioma lleva su propia imagen: si no subes la de inglés, la web en inglés no muestra banner.</p>
               {[
-                { lang: 'es', title: 'Imagen para la web en español', img: f.image, alt: f.image?.altEs, file: 'image', w: 'imgW', h: 'imgH', altName: 'altEs', rm: 'removeImage', altLabel: 'Descripción de la imagen (para personas ciegas y para Google)' },
-                { lang: 'en', title: 'Imagen para la web en inglés', img: f.imageEn, alt: f.imageEn?.alt, file: 'imageEn', w: 'imgWEn', h: 'imgHEn', altName: 'altEn', rm: 'removeImageEn', altLabel: 'Descripción de la imagen, en inglés' }
+                { lang: 'es', title: 'Imagen para la web en español', img: f.image, alt: f.image?.altEs, file: 'image', sm: 'imageSm', w: 'imgW', h: 'imgH', altName: 'altEs', rm: 'removeImage', altLabel: 'Descripción de la imagen (para personas ciegas y para Google)' },
+                { lang: 'en', title: 'Imagen para la web en inglés', img: f.imageEn, alt: f.imageEn?.alt, file: 'imageEn', sm: 'imageSmEn', w: 'imgWEn', h: 'imgHEn', altName: 'altEn', rm: 'removeImageEn', altLabel: 'Descripción de la imagen, en inglés' }
               ].map((b) => (
                 <div class="img__row" data-img-block>
                   <div class="img__preview" data-img-preview>
@@ -203,6 +203,7 @@ const live = promos.filter((p) => statusOf(p, today) === 'active');
                     <label class="field">
                       <span>{b.img ? 'Cambiar imagen' : 'Subir imagen'}</span>
                       <input type="file" name={b.file} accept="image/jpeg,image/png,image/webp" data-img-input />
+                      <input type="file" name={b.sm} hidden tabindex="-1" aria-hidden="true" data-img-sm />
                     </label>
                     <input type="hidden" name={b.w} value={b.img?.width ?? ''} data-img-w />
                     <input type="hidden" name={b.h} value={b.img?.height ?? ''} data-img-h />
@@ -272,21 +273,54 @@ const live = promos.filter((p) => statusOf(p, today) === 'active');
     document.querySelectorAll<HTMLFormElement>('form[data-confirm]').forEach((f) =>
       f.addEventListener('submit', (e) => { if (!confirm(f.dataset.confirm!)) e.preventDefault(); })
     );
-    // Vista previa de la imagen y sus medidas (para que el banner no mueva la página al cargar)
+    // Vista previa, medidas y versiones livianas: la imagen se convierte en el navegador a WebP
+    // (1600 px para computadora y 800 px para celular) antes de subirse. Danaidy sube cualquier JPG o PNG.
+    const encode = (bmp: ImageBitmap, w: number): Promise<Blob | null> => {
+      const scale = Math.min(1, w / bmp.width);
+      const c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+      const ctx = c.getContext('2d')!; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(bmp, 0, 0, c.width, c.height);
+      return new Promise((res) => c.toBlob((bl) => {
+        if (bl && bl.type === 'image/webp') return res(bl);
+        c.toBlob((jpg) => res(jpg), 'image/jpeg', 0.82); // Safari antiguo no genera WebP
+      }, 'image/webp', 0.82));
+    };
+    const asFiles = (blob: Blob, name: string) => {
+      const dt = new DataTransfer();
+      dt.items.add(new File([blob], name, { type: blob.type }));
+      return dt.files;
+    };
     document.querySelectorAll<HTMLElement>('[data-img-block]').forEach((block) => {
       const input = block.querySelector<HTMLInputElement>('[data-img-input]')!;
-      input.addEventListener('change', () => {
+      const smInput = block.querySelector<HTMLInputElement>('[data-img-sm]')!;
+      let busy = false;
+      input.addEventListener('change', async () => {
+        if (busy) return;
         const file = input.files?.[0];
         if (!file) return;
-        if (file.size > 3 * 1024 * 1024) alert('La imagen pesa más de 3 MB. Expórtala más ligera.');
-        const img = new Image();
-        img.onload = () => {
-          block.querySelector<HTMLInputElement>('[data-img-w]')!.value = String(img.naturalWidth);
-          block.querySelector<HTMLInputElement>('[data-img-h]')!.value = String(img.naturalHeight);
-        };
-        img.src = URL.createObjectURL(file);
-        img.alt = '';
-        block.querySelector('[data-img-preview]')!.replaceChildren(img);
+        const preview = new Image(); preview.alt = '';
+        preview.src = URL.createObjectURL(file);
+        block.querySelector('[data-img-preview]')!.replaceChildren(preview);
+        busy = true;
+        try {
+          const bmp = await createImageBitmap(file);
+          const [big, small] = await Promise.all([encode(bmp, 1600), encode(bmp, 800)]);
+          const scale = Math.min(1, 1600 / bmp.width);
+          block.querySelector<HTMLInputElement>('[data-img-w]')!.value = String(Math.round(bmp.width * scale));
+          block.querySelector<HTMLInputElement>('[data-img-h]')!.value = String(Math.round(bmp.height * scale));
+          const ext = (b: Blob) => (b.type === 'image/webp' ? 'webp' : 'jpg');
+          if (big) input.files = asFiles(big, `banner.${ext(big)}`);
+          if (small && bmp.width > 800) smInput.files = asFiles(small, `banner-800.${ext(small)}`);
+        } catch {
+          // Si el navegador no puede convertirla, se sube tal cual
+          const img = new Image();
+          img.onload = () => {
+            block.querySelector<HTMLInputElement>('[data-img-w]')!.value = String(img.naturalWidth);
+            block.querySelector<HTMLInputElement>('[data-img-h]')!.value = String(img.naturalHeight);
+          };
+          img.src = preview.src;
+          if (file.size > 3 * 1024 * 1024) alert('La imagen pesa más de 3 MB. Expórtala más ligera.');
+        } finally { busy = false; }
       });
     });
 

@@ -17,9 +17,9 @@ export interface Promo {
   es: { text: string; cta: string };
   en: { text: string; cta: string };
   /** Banner gráfico opcional para la web en español (se guarda en KV con la clave indicada) */
-  image?: { key: string; width?: number; height?: number; altEs: string; altEn: string };
+  image?: { key: string; keySm?: string; width?: number; height?: number; altEs: string; altEn: string };
   /** Banner para la web en inglés. Sin él, la versión en inglés no muestra banner. */
-  imageEn?: { key: string; width?: number; height?: number; alt: string };
+  imageEn?: { key: string; keySm?: string; width?: number; height?: number; alt: string };
   updatedAt: string;
 }
 
@@ -88,18 +88,22 @@ export const slugify = (s: string) =>
 /** Lo que ve el visitante: texto, enlace e imagen del idioma pedido (nunca la imagen de otro idioma). */
 export type PublicPromo = {
   id: string; text: string; cta: string; href: string;
-  image?: { src: string; alt: string; width?: number; height?: number };
+  image?: { src: string; srcset?: string; alt: string; width?: number; height?: number };
 };
 
 export function publicPromos(list: Promo[], lang: Lang): PublicPromo[] {
   return activePromos(list)
     .map((p) => {
       const img = lang === 'en'
-        ? (p.imageEn && { key: p.imageEn.key, alt: p.imageEn.alt, width: p.imageEn.width, height: p.imageEn.height })
-        : (p.image && { key: p.image.key, alt: p.image.altEs, width: p.image.width, height: p.image.height });
+        ? (p.imageEn && { key: p.imageEn.key, keySm: p.imageEn.keySm, alt: p.imageEn.alt, width: p.imageEn.width, height: p.imageEn.height })
+        : (p.image && { key: p.image.key, keySm: p.image.keySm, alt: p.image.altEs, width: p.image.width, height: p.image.height });
       return {
         id: p.id, text: p[lang].text, cta: p[lang].cta, href: promoHref(p, lang),
-        ...(img ? { image: { src: imageUrl(img.key), alt: img.alt || p[lang].text, width: img.width, height: img.height } } : {})
+        ...(img ? { image: {
+          src: imageUrl(img.key),
+          // Versión liviana de 800 px para el celular (si el panel la generó)
+          ...(img.keySm && img.width ? { srcset: `${imageUrl(img.keySm)} 800w, ${imageUrl(img.key)} ${img.width}w` } : {}),
+          alt: img.alt || p[lang].text, width: img.width, height: img.height } } : {})
       };
     })
     .filter((p) => p.text || p.image);

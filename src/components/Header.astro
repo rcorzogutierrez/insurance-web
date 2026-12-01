@@ -47,8 +47,11 @@ const h = home[lang];
 </style>
 
 <script>
-  const set = () => document.documentElement.classList.toggle('scrolled', window.scrollY > 8);
-  set(); window.addEventListener('scroll', set, { passive: true });
+  // Leer scrollY dentro de requestAnimationFrame evita forzar un recálculo del diseño al cargar.
+  let ticking = false;
+  const set = () => { ticking = false; document.documentElement.classList.toggle('scrolled', window.scrollY > 8); };
+  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(set); } };
+  onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
 
   // Botón de la barra: visible solo cuando ni el botón grande de la página ni el formulario se ven.
   const targets = [...document.querySelectorAll('[data-hero-cta], #agenda')];

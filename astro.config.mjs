@@ -20,6 +20,8 @@ export default defineConfig({
   adapter: cloudflare({ imageService: 'passthrough' }),
   // Sin sesiones: el sitio no las usa, así no hace falta un KV en Cloudflare.
   session: false,
+  // El CSS es pequeño (~10 KB): va dentro del HTML y no bloquea la primera pintura.
+  build: { inlineStylesheets: 'always' },
   i18n: {
     defaultLocale: 'es',
     locales: ['es', 'en'],
