@@ -109,7 +109,25 @@ const formAction = thanks[lang] + actions.lead;
   </div>
 </section>
 
-<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script is:inline>
+  // La verificación de Cloudflare se carga solo cuando el formulario se acerca a la pantalla
+  // (o al tocar un campo): así no compite con la foto y las letras al abrir la página.
+  (function () {
+    var form = document.getElementById('lead-form'); if (!form) return;
+    var done = false;
+    function load() {
+      if (done) return; done = true;
+      var s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js'; s.async = true; s.defer = true;
+      document.head.appendChild(s);
+    }
+    form.addEventListener('focusin', load, { once: true });
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); load(); } }, { rootMargin: '600px 0px' });
+      io.observe(form);
+    } else { load(); }
+  })();
+</script>
 
 <style>
   .book { background: var(--ink); color: var(--on-dark); }
