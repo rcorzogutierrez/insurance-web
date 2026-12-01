@@ -1,0 +1,35 @@
+---
+// Prueba social en la sección de citas: puntuación de Google y reseñas reales (sin widgets externos).
+import { googleReviews as g } from '../config/reviews';
+import type { Lang } from '../i18n/services';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const t = lang === 'es'
+  ? { label: `${g.rating} en Google`, count: `${g.count} reseñas`, stars: `${g.rating} de 5 estrellas` }
+  : { label: `${g.ratingEn} on Google`, count: `${g.count} reviews`, stars: `${g.ratingEn} out of 5 stars` };
+const review = g.items[0];
+---
+<figure class="gr">
+  <div class="gr__head">
+    <span class="gr__stars" role="img" aria-label={t.stars}>
+      {[0, 1, 2, 3, 4].map(() => <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" /></svg>)}
+    </span>
+    <span class="gr__label">{t.label}</span>
+    <span class="gr__count">· {t.count}</span>
+  </div>
+  {review && (
+    <>
+      <blockquote class="gr__quote" lang={review.lang}>“{review.text}”</blockquote>
+      <figcaption class="gr__who">— {review.author}</figcaption>
+    </>
+  )}
+</figure>
+<style>
+  .gr { margin: 32px 0 0; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, .14); max-width: 46ch; }
+  .gr__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 15px; }
+  .gr__stars { display: inline-flex; gap: 2px; color: var(--cream); }
+  .gr__label { font-weight: 600; color: var(--on-dark); }
+  .gr__count { color: var(--on-dark-2); }
+  .gr__quote { margin: 14px 0 6px; font-family: var(--serif); font-size: 20px; line-height: 1.4; color: var(--on-dark); }
+  .gr__who { font-size: 14px; color: var(--on-dark-2); }
+</style>

@@ -7,6 +7,7 @@ import { ui, thanks } from '../i18n/ui';
 import { services, type Lang } from '../i18n/services';
 import { notaryInterest } from '../i18n/notary';
 import Social from './Social.astro';
+import GoogleReviews from './GoogleReviews.astro';
 
 interface Props { lang: Lang; interest?: string; }
 const { lang, interest = '' } = Astro.props;
@@ -26,6 +27,7 @@ const formAction = thanks[lang] + actions.lead;
         <a class="book__chip" href={waHref(b.waText)} target="_blank" rel="noopener"><Icon name="whatsapp" size={18} />WhatsApp</a>
         <a class="book__chip" href={telHref}><Icon name="phone" size={18} />{site.phoneDisplay}</a>
       </div>
+      <GoogleReviews lang={lang} />
     </div>
 
     <form class="card reveal" id="lead-form" method="POST" action={formAction}
