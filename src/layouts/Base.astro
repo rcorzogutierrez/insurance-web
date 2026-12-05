@@ -34,6 +34,19 @@ const esUrl = lang === 'es' ? canonical : altUrl;
 const enUrl = lang === 'en' ? canonical : altUrl;
 const ogImage = new URL('/images/og.jpg', site.url).href;
 
+// Nombre del sitio para Google (en vez de mostrar "danaidysilva.com"). Va solo en la portada de cada idioma.
+const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '/en/';
+const website = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${site.url}/#website`,
+  name: site.name,
+  alternateName: ['Danaidy Silva Seguros', 'Danaidy Silva Insurance'],
+  url: `${site.url}/`,
+  inLanguage: ['es', 'en'],
+  publisher: { '@id': `${site.url}/#agency` }
+};
+
 const agent = {
   '@context': 'https://schema.org',
   '@type': 'InsuranceAgency',
@@ -84,7 +97,7 @@ const agent = {
   <meta name="twitter:card" content="summary_large_image" />
 
   <script is:inline>document.documentElement.classList.add('js');</script>
-  <script is:inline type="application/ld+json" set:html={JSON.stringify([agent, ...jsonLd])}></script>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify([...(isHome ? [website] : []), agent, ...jsonLd])}></script>
 </head>
 <body>
   <a class="skip" href="#contenido">{lang === 'es' ? 'Saltar al contenido' : 'Skip to content'}</a>
