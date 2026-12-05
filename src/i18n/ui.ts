@@ -64,7 +64,8 @@ export const ui = {
       errName: 'Escribe tu nombre (al menos 2 letras).',
       errContact: 'Déjame un teléfono o un correo para poder contactarte.',
       errEmail: 'Revisa el correo: parece incompleto.',
-      privacy: 'Solo uso tus datos para contactarte sobre tu cita.',
+      privacy: 'Al enviar, aceptas que Danaidy Silva te contacte por llamada, mensaje de texto o WhatsApp sobre tu cita y tus opciones de seguro. No es una condición para comprar. Puedes pedir que no te contacte cuando quieras.',
+      privacyLink: 'Política de privacidad',
       thanksTitle: '¡Gracias!',
       follow: 'Mientras te contacto, sígueme en redes:',
       thanksErrTitle: 'No se pudo enviar',
@@ -74,7 +75,7 @@ export const ui = {
       waText: 'Hola Danaidy, quiero agendar una cita.',
       times: ['9:00 AM', '11:00 AM', '1:00 PM', '3:00 PM', '5:00 PM']
     },
-    footer: { area: 'Agente de seguros · Miami, FL', rights: 'Todos los derechos reservados.' },
+    footer: { area: 'Agente de seguros · Miami, FL', rights: 'Todos los derechos reservados.', privacy: 'Política de privacidad', notGov: 'No somos HealthCare.gov, Medicare ni una agencia del gobierno. Danaidy Silva es una agente de seguros independiente.' },
     service: {
       crumbs: 'Seguros',
       includes: 'Qué incluye',
@@ -144,7 +145,8 @@ export const ui = {
       errName: 'Enter your name (at least 2 letters).',
       errContact: 'Leave a phone number or an email so I can reach you.',
       errEmail: 'Check the email: it looks incomplete.',
-      privacy: 'I only use your details to contact you about your appointment.',
+      privacy: 'By submitting, you agree that Danaidy Silva may contact you by phone call, text message or WhatsApp about your appointment and insurance options. This is not a condition of purchase. You can ask her to stop at any time.',
+      privacyLink: 'Privacy Policy',
       thanksTitle: 'Thank you!',
       follow: 'While you wait for my call, follow me:',
       thanksErrTitle: 'Couldn’t send',
@@ -154,7 +156,7 @@ export const ui = {
       waText: 'Hi Danaidy, I’d like to book an appointment.',
       times: ['9:00 AM', '11:00 AM', '1:00 PM', '3:00 PM', '5:00 PM']
     },
-    footer: { area: 'Insurance Agent · Miami, FL', rights: 'All rights reserved.' },
+    footer: { area: 'Insurance Agent · Miami, FL', rights: 'All rights reserved.', privacy: 'Privacy Policy', notGov: 'We are not HealthCare.gov, Medicare or a government agency. Danaidy Silva is an independent insurance agent.' },
     service: {
       crumbs: 'Insurance',
       includes: 'What’s included',

@@ -8,6 +8,7 @@ import { services, type Lang } from '../i18n/services';
 import { notaryInterest } from '../i18n/notary';
 import Social from './Social.astro';
 import GoogleReviews from './GoogleReviews.astro';
+import { privacyPath } from '../i18n/privacy';
 
 interface Props { lang: Lang; interest?: string; }
 const { lang, interest = '' } = Astro.props;
@@ -102,11 +103,11 @@ const formAction = thanks[lang] + actions.lead;
 
       <div class="f-turnstile cf-turnstile" data-sitekey={PUBLIC_TURNSTILE_SITEKEY} data-language={lang} data-theme="light" data-size="flexible" data-appearance="interaction-only"></div>
 
+      <p class="f-note">{b.privacy} <a href={privacyPath[lang]}>{b.privacyLink}</a>.</p>
       <button class="btn book__submit" type="submit">{b.submit}</button>
       <p class="f-status" role="status" aria-live="polite"></p>
       <div class="f-follow" data-follow hidden><Social lang={lang} label={b.follow} /></div>
       <p class="f-alert" role="alert"></p>
-      <p class="f-note">{b.privacy}</p>
     </form>
   </div>
 </section>
@@ -181,7 +182,8 @@ const formAction = thanks[lang] + actions.lead;
   .f-follow { margin-top: 16px; }
   .f-alert { background: var(--danger-bg); color: var(--danger-ink); }
   .f-status:empty, .f-alert:empty { display: none; }
-  .f-note { margin: 12px 0 0; font-size: 13px; color: var(--ink-3); }
+  .f-note { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-3); }
+  .f-note a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
 </style>
 
 <script>

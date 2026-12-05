@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import { home } from '../i18n/ui';
+import { privacy, privacyPath } from '../i18n/privacy';
+import type { Lang } from '../i18n/services';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const c = privacy[lang];
+const other: Lang = lang === 'es' ? 'en' : 'es';
+---
+<Base lang={lang} title={c.metaTitle} description={c.metaDesc} altPath={privacyPath[other]}>
+  <article class="wrap pp">
+    <nav class="pp__crumbs" aria-label="Breadcrumb">
+      <a href={home[lang]}>Danaidy Silva</a><span aria-hidden="true">/</span><span aria-current="page">{c.h1}</span>
+    </nav>
+    <h1 class="pp__h1">{c.h1}</h1>
+    <p class="pp__updated">{c.updated}</p>
+    <p class="pp__intro">{c.intro}</p>
+    {c.sections.map((s) => (
+      <section class="pp__sec">
+        <h2>{s.h}</h2>
+        {s.p.map((p) => <p>{p}</p>)}
+      </section>
+    ))}
+  </article>
+</Base>
+
+<style>
+  .pp { max-width: 760px; padding-block: 24px clamp(64px, 8vw, 112px); }
+  .pp__crumbs { display: flex; gap: 8px; font-size: 14px; color: var(--ink-3); margin-bottom: clamp(28px, 4vw, 48px); }
+  .pp__crumbs a { color: var(--ink-3); }
+  .pp__h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(38px, 5vw, 60px); line-height: 1.04; letter-spacing: -0.025em; }
+  .pp__updated { margin: 12px 0 28px; font-size: 14px; color: var(--ink-3); }
+  .pp__intro { margin: 0 0 12px; font-size: 18px; color: var(--ink-2); text-wrap: pretty; }
+  .pp__sec { padding-top: 28px; }
+  .pp__sec h2 { margin: 0 0 10px; font-family: var(--serif); font-weight: 400; font-size: 26px; letter-spacing: -0.01em; }
+  .pp__sec p { margin: 0 0 12px; color: var(--ink-2); text-wrap: pretty; }
+</style>

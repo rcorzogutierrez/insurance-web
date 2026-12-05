@@ -7,6 +7,7 @@ import { enrollmentPath } from '../config/enrollment';
 import { notaryPath } from '../i18n/notary';
 import NotaryDisclaimer from './NotaryDisclaimer.astro';
 import { googleReviews } from '../config/reviews';
+import { privacyPath } from '../i18n/privacy';
 
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
@@ -39,8 +40,14 @@ const year = new Date().getFullYear();
       {lang === 'es' ? '¿Ya eres cliente? Déjame tu reseña en Google' : 'Already a client? Leave me a Google review'}
     </a>
   </div>
-  <div class="wrap ftr__legal"><NotaryDisclaimer compact /></div>
-  <div class="wrap ftr__bottom">© {year} Danaidy Silva. {t.footer.rights}</div>
+  <div class="wrap ftr__legal">
+    <p class="ftr__gov">{t.footer.notGov}</p>
+    <NotaryDisclaimer compact />
+  </div>
+  <div class="wrap ftr__bottom">
+    <span>© {year} Danaidy Silva. {t.footer.rights}</span>
+    <a href={privacyPath[lang]}>{t.footer.privacy}</a>
+  </div>
 </footer>
 
 <style>
@@ -58,5 +65,7 @@ const year = new Date().getFullYear();
   .ftr__review { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--plum); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(91, 42, 134, .35); }
   .ftr__review:hover { text-decoration-color: var(--plum); }
   .ftr__legal { padding-bottom: 20px; max-width: 900px; }
-  .ftr__bottom { padding-block: 20px 40px; border-top: 1px solid var(--line); font-size: 13px; }
+  .ftr__gov { margin: 0 0 10px; font-size: 13px; color: var(--ink-2); }
+  .ftr__bottom { padding-block: 20px 40px; border-top: 1px solid var(--line); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+  .ftr__bottom a { display: inline-flex; align-items: center; min-height: 24px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
 </style>

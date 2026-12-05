@@ -13,7 +13,7 @@ export const site = {
   phoneDisplay: '(786) 229-2891',
   whatsapp: '17862292891',
   // Déjalo vacío para ocultarlo en el sitio.
-  email: '',
+  email: 'dsilvaperdomo@gmail.com',
   // Número de licencia de Florida. Vacío = no se muestra.
   license: '',
 
