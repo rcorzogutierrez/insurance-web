@@ -4,7 +4,7 @@ export const googleReviews = {
   writeUrl: 'https://g.page/r/CRe4PJMxRiRsEAE/review',
   rating: '5,0',
   ratingEn: '5.0',
-  count: 9,
+  count: 49,
   items: [
     {
       author: 'Miguel D.',
