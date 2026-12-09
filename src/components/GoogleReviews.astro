@@ -1,14 +1,19 @@
 ---
 // Prueba social en la sección de citas: puntuación de Google y reseñas reales (sin widgets externos).
+// Con 3 o más reseñas suben despacio, como los créditos de una película. Se pausan al pasar el
+// ratón, al tocarlas o con el botón, y quedan quietas si la persona pide menos movimiento.
 import { googleReviews as g } from '../config/reviews';
 import type { Lang } from '../i18n/services';
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const t = lang === 'es'
-  ? { label: `${g.rating} en Google`, count: `${g.count} reseñas`, stars: `${g.rating} de 5 estrellas` }
-  : { label: `${g.ratingEn} on Google`, count: `${g.count} reviews`, stars: `${g.ratingEn} out of 5 stars` };
-// Dos reseñas: primero las del idioma de la página.
-const shown = [...g.items].sort((a, b) => Number(b.lang === lang) - Number(a.lang === lang)).slice(0, 2);
+  ? { label: `${g.rating} en Google`, count: `${g.count} reseñas`, stars: `${g.rating} de 5 estrellas`, list: 'Reseñas de clientes en Google', pause: 'Pausar reseñas', play: 'Reanudar reseñas' }
+  : { label: `${g.ratingEn} on Google`, count: `${g.count} reviews`, stars: `${g.ratingEn} out of 5 stars`, list: 'Client reviews on Google', pause: 'Pause reviews', play: 'Resume reviews' };
+// Primero las del idioma de la página.
+const items = [...g.items].sort((a, b) => Number(b.lang === lang) - Number(a.lang === lang));
+const roll = items.length >= 3;
+// Unos 7 segundos por reseña: da tiempo a leerla.
+const duration = `${items.length * 7}s`;
 ---
 <div class="gr">
   <div class="gr__head">
@@ -17,16 +22,47 @@ const shown = [...g.items].sort((a, b) => Number(b.lang === lang) - Number(a.lan
     </span>
     <span class="gr__label">{t.label}</span>
     <span class="gr__count">· {t.count}</span>
+    {roll && (
+      <button type="button" class="gr__toggle" aria-pressed="false" data-pause={t.pause} data-play={t.play} aria-label={t.pause}>
+        <svg class="gr__i-pause" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M2 1h3v10H2zM7 1h3v10H7z" /></svg>
+        <svg class="gr__i-play" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M2.5 1l8 5-8 5z" /></svg>
+      </button>
+    )}
   </div>
-  <ul class="gr__list">
-    {shown.map((r) => (
-      <li>
-        <blockquote class="gr__quote" lang={r.lang}>“{r.text}”</blockquote>
-        <p class="gr__who">— {r.author}</p>
-      </li>
-    ))}
-  </ul>
+  <div class={roll ? 'gr__win gr__win--roll' : 'gr__win'} style={`--gr-dur:${duration}`}>
+    <div class="gr__track">
+      <ul class="gr__list" aria-label={t.list}>
+        {items.map((r) => (
+          <li>
+            <blockquote class="gr__quote" lang={r.lang}>“{r.text}”</blockquote>
+            <p class="gr__who">— {r.author}</p>
+          </li>
+        ))}
+      </ul>
+      {roll && (
+        <ul class="gr__list" aria-hidden="true">
+          {items.map((r) => (
+            <li>
+              <blockquote class="gr__quote" lang={r.lang}>“{r.text}”</blockquote>
+              <p class="gr__who">— {r.author}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </div>
 </div>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.gr__toggle').forEach((btn) => {
+    const win = btn.closest('.gr')?.querySelector('.gr__win');
+    btn.addEventListener('click', () => {
+      const paused = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', String(paused));
+      btn.setAttribute('aria-label', (paused ? btn.dataset.play : btn.dataset.pause) ?? '');
+      win?.classList.toggle('is-paused', paused);
+    });
+  });
+</script>
 <style>
   .gr { margin: 32px 0 0; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, .14); max-width: 46ch; }
   .gr__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 15px; }
@@ -34,8 +70,35 @@ const shown = [...g.items].sort((a, b) => Number(b.lang === lang) - Number(a.lan
   .gr__label { font-weight: 600; color: var(--on-dark); }
   .gr__count { color: var(--on-dark-2); }
   .gr__list { list-style: none; margin: 0; padding: 0; }
-  .gr__list li + li { margin-top: 18px; }
-  .gr__quote { margin: 14px 0 6px; font-family: var(--serif); font-size: 20px; line-height: 1.4; color: var(--on-dark); }
+  .gr__list li { padding-bottom: 22px; }
+  .gr__quote { margin: 14px 0 6px; font-family: var(--serif); font-size: 19px; line-height: 1.4; color: var(--on-dark); }
   .gr__who { margin: 0; font-size: 14px; color: var(--on-dark-2); }
-  .gr__list li + li .gr__quote { font-size: 18px; }
+
+  .gr__toggle {
+    margin-left: auto; display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0;
+    border: 1px solid rgba(255, 255, 255, .22); border-radius: 50%; background: transparent; color: var(--on-dark-2); cursor: pointer;
+    transition: color .2s, border-color .2s;
+  }
+  .gr__toggle:hover { color: var(--on-dark); border-color: rgba(255, 255, 255, .45); }
+  .gr__i-play, .gr__toggle[aria-pressed='true'] .gr__i-pause { display: none; }
+  .gr__toggle[aria-pressed='true'] .gr__i-play { display: block; }
+
+  /* Créditos: ventana fija con fundido arriba y abajo; la lista va dos veces para que el ciclo no tenga salto. */
+  .gr__win--roll {
+    position: relative; height: 300px; overflow: hidden; margin-top: 4px;
+    mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 82%, transparent 100%);
+  }
+  .gr__win--roll .gr__track { animation: gr-roll var(--gr-dur) linear infinite; }
+  .gr__win--roll:hover .gr__track,
+  .gr__win--roll:focus-within .gr__track,
+  .gr__win--roll:active .gr__track,
+  .gr__win--roll.is-paused .gr__track { animation-play-state: paused; }
+  @keyframes gr-roll { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+
+  /* Menos movimiento: sin animación; la lista se recorre a mano dentro de la ventana. */
+  @media (prefers-reduced-motion: reduce) {
+    .gr__win--roll { overflow-y: auto; mask-image: none; }
+    .gr__win--roll .gr__track { animation: none; }
+    .gr__win--roll .gr__list[aria-hidden='true'], .gr__toggle { display: none; }
+  }
 </style>
