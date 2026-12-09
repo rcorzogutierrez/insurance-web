@@ -7,6 +7,12 @@ export const googleReviews = {
   count: 60,
   items: [
     {
+      author: 'Manuel Z.',
+      text: 'Excellent service! Danaidy works in your case until it’s ready, no matter the hours. She is extremely professional!',
+      lang: 'en',
+      date: '2026-12'
+    },
+    {
       author: 'Ivette V.',
       text: 'I highly recommend Danaidy. She is always smiling, very knowledgeable, professional and well prepared to answer and explain clearly all your available options making it easier to choose.',
       lang: 'en',
