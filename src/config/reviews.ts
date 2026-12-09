@@ -1,6 +1,8 @@
 // Reseñas de Google. Se copian a mano, palabra por palabra, desde el perfil de Google.
 // Al llegar reseñas nuevas, actualiza `rating` y `count` y agrega las que quieras mostrar.
 export const googleReviews = {
+  // Perfil de Google (para leer todas) y el enlace directo para escribir una reseña.
+  readUrl: 'https://share.google/7dTG7aG2LRTcFSUjE',
   writeUrl: 'https://g.page/r/CRe4PJMxRiRsEAE/review',
   rating: '5,0',
   ratingEn: '5.0',

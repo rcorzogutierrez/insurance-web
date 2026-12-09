@@ -7,8 +7,8 @@ import type { Lang } from '../i18n/services';
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
 const t = lang === 'es'
-  ? { label: `${g.rating} en Google`, count: `${g.count} reseñas`, stars: `${g.rating} de 5 estrellas`, list: 'Reseñas de clientes en Google', pause: 'Pausar reseñas', play: 'Reanudar reseñas' }
-  : { label: `${g.ratingEn} on Google`, count: `${g.count} reviews`, stars: `${g.ratingEn} out of 5 stars`, list: 'Client reviews on Google', pause: 'Pause reviews', play: 'Resume reviews' };
+  ? { label: `${g.rating} en Google`, count: `${g.count} reseñas`, stars: `${g.rating} de 5 estrellas`, list: 'Reseñas de clientes en Google', read: `Ver las ${g.count} reseñas en Google`, write: '¿Ya eres cliente? Deja la tuya', pause: 'Pausar reseñas', play: 'Reanudar reseñas' }
+  : { label: `${g.ratingEn} on Google`, count: `${g.count} reviews`, stars: `${g.ratingEn} out of 5 stars`, list: 'Client reviews on Google', read: `Read all ${g.count} reviews on Google`, write: 'Already a client? Leave yours', pause: 'Pause reviews', play: 'Resume reviews' };
 // Primero las del idioma de la página.
 const items = [...g.items].sort((a, b) => Number(b.lang === lang) - Number(a.lang === lang));
 const roll = items.length >= 3;
@@ -51,6 +51,10 @@ const duration = `${items.length * 7}s`;
       )}
     </div>
   </div>
+  <p class="gr__more">
+    <a class="gr__read" href={g.readUrl} target="_blank" rel="noopener">{t.read} <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M4 2h6v6M10 2 2 10" /></svg></a>
+    <a class="gr__write" href={g.writeUrl} target="_blank" rel="noopener">{t.write}</a>
+  </p>
 </div>
 <script>
   document.querySelectorAll<HTMLButtonElement>('.gr__toggle').forEach((btn) => {
@@ -73,6 +77,12 @@ const duration = `${items.length * 7}s`;
   .gr__list li { padding-bottom: 22px; }
   .gr__quote { margin: 14px 0 6px; font-family: var(--serif); font-size: 19px; line-height: 1.4; color: var(--on-dark); }
   .gr__who { margin: 0; font-size: 14px; color: var(--on-dark-2); }
+
+  .gr__more { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin: 10px 0 0; font-size: 15px; }
+  .gr__more a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255, 255, 255, .3); transition: text-decoration-color .2s, color .2s; }
+  .gr__read { font-weight: 600; color: var(--on-dark); }
+  .gr__write { color: var(--on-dark-2); }
+  .gr__more a:hover { color: var(--on-dark); text-decoration-color: currentColor; }
 
   .gr__toggle {
     margin-left: auto; display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0;
