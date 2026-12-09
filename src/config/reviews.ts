@@ -7,6 +7,36 @@ export const googleReviews = {
   count: 60,
   items: [
     {
+      author: 'Ivette V.',
+      text: 'I highly recommend Danaidy. She is always smiling, very knowledgeable, professional and well prepared to answer and explain clearly all your available options making it easier to choose.',
+      lang: 'en',
+      date: '2026-12'
+    },
+    {
+      author: 'Adrian M.',
+      text: 'Danaidy Silva provided exceptional service from start to finish. She was professional, knowledgeable, attentive, and always willing to answer my questions. Her dedication, kindness, and attention to detail made the entire experience smooth and stress-free.',
+      lang: 'en',
+      date: '2026-12'
+    },
+    {
+      author: 'Alexei D.',
+      text: 'Muy buena atención, orientación profesional y diferentes opciones para encontrar una cobertura que se ajuste a tus necesidades. ¡Lo recomiendo!',
+      lang: 'es',
+      date: '2026-12'
+    },
+    {
+      author: 'Blue Flame',
+      text: 'La recomiendo mil. Ayuda, aconseja y trata como familia, no encontrarán ninguna como ella.',
+      lang: 'es',
+      date: '2026-12'
+    },
+    {
+      author: 'Aimeé D.',
+      text: 'Es una agente muy amable y súper complaciente con todos sus clientes, muy profesional, a cualquier hora te responde.',
+      lang: 'es',
+      date: '2026-12'
+    },
+    {
       author: 'Miguel D.',
       text: 'Súper profesional, amable y eficiente. Me ayudó a encontrar la mejor cobertura al mejor precio en muy poco tiempo. Totalmente recomendada.',
       lang: 'es',
