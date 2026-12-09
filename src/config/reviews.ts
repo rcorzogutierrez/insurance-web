@@ -7,6 +7,12 @@ export const googleReviews = {
   count: 60,
   items: [
     {
+      author: 'Rose P.',
+      text: 'Excelente profesional y maravillosa persona. Danaidy Silva se distingue por su dedicación, responsabilidad, calidad humana y compromiso con el bienestar de los demás. […] Sin duda, la recomiendo a quienes buscan una agente de seguros profesional, honesta y comprometida.',
+      lang: 'es',
+      date: '2026-12'
+    },
+    {
       author: 'Manuel Z.',
       text: 'Excellent service! Danaidy works in your case until it’s ready, no matter the hours. She is extremely professional!',
       lang: 'en',
