@@ -1,0 +1,53 @@
+---
+// Página no encontrada, en el idioma de la dirección que se pidió (/en/... → inglés).
+import Base from '../layouts/Base.astro';
+import { home } from '../i18n/ui';
+import { services, serviceUrl, type Lang } from '../i18n/services';
+export const prerender = false;
+
+const lang: Lang = Astro.url.pathname.startsWith('/en/') ? 'en' : 'es';
+const other: Lang = lang === 'es' ? 'en' : 'es';
+Astro.response.status = 404;
+Astro.response.headers.set('X-Robots-Tag', 'noindex');
+
+const t = lang === 'es'
+  ? { title: 'Página no encontrada · Danaidy Silva', desc: 'Esta página no existe o cambió de dirección.', kicker: 'Error 404',
+      h1: 'Esta página no existe', p: 'Puede que la dirección esté mal escrita o que la página haya cambiado. Desde aquí puedes seguir:',
+      book: 'Agenda tu cita', home: 'Ir al inicio', list: 'Seguros' }
+  : { title: 'Page not found · Danaidy Silva', desc: 'This page does not exist or has moved.', kicker: 'Error 404',
+      h1: 'This page doesn’t exist', p: 'The address may be mistyped or the page may have moved. You can continue from here:',
+      book: 'Book an appointment', home: 'Go to home page', list: 'Insurance' };
+---
+<Base lang={lang} title={t.title} description={t.desc} altPath={home[other]}>
+  <section class="wrap nf">
+    <p class="nf__kicker">{t.kicker}</p>
+    <h1 class="nf__h1">{t.h1}</h1>
+    <p class="nf__p">{t.p}</p>
+    <div class="nf__ctas">
+      <a class="btn" href={`${home[lang]}#agenda`} data-hero-cta>{t.book}</a>
+      <a class="nf__home" href={home[lang]}>{t.home}</a>
+    </div>
+    <nav class="nf__nav" aria-label={t.list}>
+      <ul>
+        {services.map((s) => <li><a href={serviceUrl(s, lang)}>{s[lang].name}</a></li>)}
+      </ul>
+    </nav>
+  </section>
+</Base>
+
+<style>
+  .nf { padding-block: clamp(var(--space-14), 10vw, var(--space-32)); max-width: 760px; }
+  .nf__kicker { margin: 0 0 var(--space-4); font-size: var(--text-sm); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--plum); }
+  .nf__h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: var(--text-h1-sm); letter-spacing: -0.03em; line-height: 1.05; }
+  .nf__p { margin: var(--space-5) 0 var(--space-8); max-width: 46ch; font-size: var(--text-lg); color: var(--ink-2); }
+  .nf__ctas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); }
+  .nf__home { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+  .nf__nav { margin-top: var(--space-12); padding-top: var(--space-6); border-top: 1px solid var(--line); }
+  .nf__nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .nf__nav a {
+    display: inline-flex; align-items: center; min-height: 44px; padding: var(--space-2-5) var(--space-4);
+    border: 1px solid var(--line-strong); border-radius: var(--radius-pill); color: var(--ink); text-decoration: none; font-weight: 600; font-size: var(--text-base);
+    transition: background .2s, border-color .2s, color .2s;
+  }
+  .nf__nav a:hover { background: var(--tint); border-color: var(--plum); }
+</style>

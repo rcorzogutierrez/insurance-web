@@ -32,25 +32,25 @@ const closeLabel = lang === 'es' ? 'Cerrar aviso' : 'Dismiss';
 )}
 
 <style>
-  .promo { background: var(--plum); color: #fff; overflow: hidden; }
-  .promo__in { position: relative; padding-right: 56px; }
-  .promo__link { display: flex; align-items: center; justify-content: center; gap: 6px 14px; flex-wrap: wrap; min-height: 44px; padding-block: 8px; color: #fff; text-decoration: none; }
-  .promo__link:hover { color: #fff; }
-  .promo__text { font-size: 15px; text-align: center; text-wrap: balance; }
+  .promo { background: var(--plum); color: var(--white); overflow: hidden; }
+  .promo__in { position: relative; padding-right: var(--space-14); }
+  .promo__link { display: flex; align-items: center; justify-content: center; gap: var(--space-1-5) var(--space-3-5); flex-wrap: wrap; min-height: 44px; padding-block: var(--space-2); color: var(--white); text-decoration: none; }
+  .promo__link:hover { color: var(--white); }
+  .promo__text { font-size: var(--text-base); text-align: center; text-wrap: balance; }
   /* Enlace de texto, no botón: el botón lleno de la cabecera ya es "Agenda tu cita" */
-  .promo__cta { display: inline; font-weight: 600; font-size: 15px; white-space: nowrap; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255, 255, 255, .5); transition: text-decoration-color .25s; }
+  .promo__cta { display: inline; font-weight: 600; font-size: var(--text-base); white-space: nowrap; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--underline-on-plum); transition: text-decoration-color .25s; }
   .promo__cta::after { content: ' →'; }
-  .promo__link:hover .promo__cta { text-decoration-color: #fff; }
-  .promo__close { position: absolute; right: var(--gutter); top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-  .promo__close:hover { background: rgba(255, 255, 255, .14); }
-  .promo__close:focus-visible, .promo__link:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .promo__link:hover .promo__cta { text-decoration-color: var(--white); }
+  .promo__close { position: absolute; right: var(--gutter); top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: var(--white); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .promo__close:hover { background: var(--line-on-dark); }
+  .promo__close:focus-visible, .promo__link:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
 
   /* Celular: una franja fina; toda la franja es el enlace, sin botón. */
   @media (max-width: 700px) {
-    .promo__in { padding-right: 44px; }
-    .promo__link { display: block; min-height: 0; padding-block: 9px; font-size: 13.5px; line-height: 1.4; }
+    .promo__in { padding-right: var(--space-11); }
+    .promo__link { display: block; min-height: 0; padding-block: var(--space-2); font-size: var(--text-xs); line-height: 1.4; }
     .promo__text { font-size: inherit; text-align: left; text-wrap: pretty; }
-    .promo__cta { display: inline; min-height: 0; padding: 0; margin-left: 4px; background: none; color: #fff; font-size: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255, 255, 255, .5); white-space: nowrap; }
+    .promo__cta { display: inline; min-height: 0; padding: 0; margin-left: var(--space-1); background: none; color: var(--white); font-size: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--underline-on-plum); white-space: nowrap; }
     .promo__cta::after { content: ' →'; }
     .promo__close { right: 6px; width: 36px; height: 36px; }
     .promo__close svg { width: 16px; height: 16px; }

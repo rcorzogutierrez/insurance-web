@@ -42,14 +42,14 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex');
 </Base>
 
 <style>
-  .ty { padding-block: clamp(56px, 10vw, 128px); display: flex; justify-content: center; }
+  .ty { padding-block: clamp(var(--space-14), 10vw, var(--space-32)); display: flex; justify-content: center; }
   .ty__card { max-width: 620px; text-align: center; }
-  .ty__icon { width: 72px; height: 72px; margin: 0 auto 24px; border-radius: 50%; background: var(--plum); color: #fff; display: flex; align-items: center; justify-content: center; }
+  .ty__icon { width: 72px; height: 72px; margin: 0 auto var(--space-6); border-radius: 50%; background: var(--plum); color: var(--white); display: flex; align-items: center; justify-content: center; }
   .ty__card--err .ty__icon { background: var(--ink); }
-  .ty__h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 5vw, 64px); letter-spacing: -0.03em; line-height: 1.05; }
-  .ty__p { margin: 18px auto 32px; color: var(--ink-2); max-width: 46ch; font-size: 18px; }
-  .ty__ctas { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 22px; }
-  .ty__link { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
-  .ty__card :global(.ty__soc) { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .ty__h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: var(--text-h1-sm); letter-spacing: -0.03em; line-height: 1.05; }
+  .ty__p { margin: var(--space-5) auto var(--space-8); color: var(--ink-2); max-width: 46ch; font-size: var(--text-lg); }
+  .ty__ctas { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-3) var(--space-6); }
+  .ty__link { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 600; }
+  .ty__card :global(.ty__soc) { margin-top: var(--space-10); padding-top: var(--space-7); border-top: 1px solid var(--line); }
   .ty__card :global(.ty__soc .soc__list) { justify-content: center; }
 </style>

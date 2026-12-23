@@ -10,10 +10,10 @@ const { compact = false, title } = Astro.props;
   <p lang="es">{notaryDisclaimer.es}</p>
 </div>
 <style>
-  .nd { border: 1.5px solid var(--line-strong); border-radius: 20px; padding: 22px 24px; background: var(--surface); color: var(--ink-2); font-size: 14px; letter-spacing: .02em; line-height: 1.55; }
+  .nd { border: 1.5px solid var(--line-strong); border-radius: var(--radius-lg); padding: var(--space-6) var(--space-6); background: var(--surface); color: var(--ink-2); font-size: var(--text-sm); letter-spacing: .02em; line-height: 1.55; }
   .nd p { margin: 0; }
-  .nd p + p { margin-top: 10px; }
-  .nd__t { font-weight: 600; color: var(--ink); letter-spacing: 0; font-size: 15px; margin-bottom: 10px !important; }
-  .nd--compact { border: 0; padding: 0; background: none; font-size: 12px; color: var(--ink-3); }
-  .nd--compact p + p { margin-top: 4px; }
+  .nd p + p { margin-top: var(--space-2-5); }
+  .nd__t { font-weight: 600; color: var(--ink); letter-spacing: 0; font-size: var(--text-base); margin-bottom: var(--space-2-5) !important; }
+  .nd--compact { border: 0; padding: 0; background: none; font-size: var(--text-2xs); color: var(--ink-3); }
+  .nd--compact p + p { margin-top: var(--space-1); }
 </style>

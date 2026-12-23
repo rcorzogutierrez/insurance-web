@@ -68,34 +68,34 @@ const duration = `${items.length * 7}s`;
   });
 </script>
 <style>
-  .gr { margin: 32px 0 0; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, .14); max-width: 46ch; }
-  .gr__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 15px; }
-  .gr__stars { display: inline-flex; gap: 2px; color: var(--cream); }
+  .gr { margin: var(--space-8) 0 0; padding-top: var(--space-6); border-top: 1px solid var(--line-on-dark); max-width: 46ch; }
+  .gr__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1-5) var(--space-2); font-size: var(--text-base); }
+  .gr__stars { display: inline-flex; gap: var(--space-0-5); color: var(--cream); }
   .gr__label { font-weight: 600; color: var(--on-dark); }
   .gr__count { color: var(--on-dark-2); }
   .gr__list { list-style: none; margin: 0; padding: 0; }
-  .gr__list li { padding-bottom: 22px; }
-  .gr__quote { margin: 14px 0 6px; font-family: var(--serif); font-size: 19px; line-height: 1.4; color: var(--on-dark); }
-  .gr__who { margin: 0; font-size: 14px; color: var(--on-dark-2); }
+  .gr__list li { padding-bottom: var(--space-6); }
+  .gr__quote { margin: var(--space-3-5) 0 var(--space-1-5); font-family: var(--serif); font-size: var(--text-lg); line-height: 1.4; color: var(--on-dark); }
+  .gr__who { margin: 0; font-size: var(--text-sm); color: var(--on-dark-2); }
 
-  .gr__more { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin: 10px 0 0; font-size: 15px; }
-  .gr__more a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255, 255, 255, .3); transition: text-decoration-color .2s, color .2s; }
+  .gr__more { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-5); margin: var(--space-2-5) 0 0; font-size: var(--text-base); }
+  .gr__more a { display: inline-flex; align-items: center; gap: var(--space-1-5); min-height: 44px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--underline-on-dark); transition: text-decoration-color .2s, color .2s; }
   .gr__read { font-weight: 600; color: var(--on-dark); }
   .gr__write { color: var(--on-dark-2); }
   .gr__more a:hover { color: var(--on-dark); text-decoration-color: currentColor; }
 
   .gr__toggle {
     margin-left: auto; display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0;
-    border: 1px solid rgba(255, 255, 255, .22); border-radius: 50%; background: transparent; color: var(--on-dark-2); cursor: pointer;
+    border: 1px solid var(--line-on-dark-2); border-radius: 50%; background: transparent; color: var(--on-dark-2); cursor: pointer;
     transition: color .2s, border-color .2s;
   }
-  .gr__toggle:hover { color: var(--on-dark); border-color: rgba(255, 255, 255, .45); }
+  .gr__toggle:hover { color: var(--on-dark); border-color: var(--line-on-dark-strong); }
   .gr__i-play, .gr__toggle[aria-pressed='true'] .gr__i-pause { display: none; }
   .gr__toggle[aria-pressed='true'] .gr__i-play { display: block; }
 
   /* Créditos: ventana fija con fundido arriba y abajo; la lista va dos veces para que el ciclo no tenga salto. */
   .gr__win--roll {
-    position: relative; height: 300px; overflow: hidden; margin-top: 4px;
+    position: relative; height: 300px; overflow: hidden; margin-top: var(--space-1);
     mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 82%, transparent 100%);
   }
   .gr__win--roll .gr__track { animation: gr-roll var(--gr-dur) linear infinite; }

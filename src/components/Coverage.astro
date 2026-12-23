@@ -43,10 +43,10 @@ const t = ui[lang];
 
 <style>
   .cov { background: var(--surface); border-block: 1px solid var(--line); }
-  .cov__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 40px; margin-bottom: 40px; }
+  .cov__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-4) var(--space-10); margin-bottom: var(--space-10); }
   .cov__head .lead { margin: 0; max-width: 40ch; }
 
-  .acc { display: flex; gap: 10px; height: 560px; }
+  .acc { display: flex; gap: var(--space-2-5); height: 560px; }
   .acc__p {
     position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; border-radius: 26px;
     background: var(--tint-col); color: var(--ink);
@@ -58,37 +58,37 @@ const t = ui[lang];
 
   .acc__tab {
     position: absolute; inset: 0; width: 100%; border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
-    display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 26px 0;
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: var(--space-7) 0;
     transition: opacity .3s;
   }
   .acc__p.is-open .acc__tab { opacity: 0; pointer-events: none; }
   .acc__tab:focus-visible { outline-offset: -6px; border-radius: 22px; }
-  .acc__name { writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--serif); font-size: 27px; letter-spacing: -0.01em; white-space: nowrap; }
+  .acc__name { writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--serif); font-size: var(--text-3xl); letter-spacing: -0.01em; white-space: nowrap; }
 
   .acc__glyph { position: absolute; right: -40px; top: -40px; width: 320px; height: 320px; color: var(--ink-glyph); opacity: 0; transform: rotate(-12deg) scale(.8); transition: opacity .8s .3s, transform 1.2s var(--ease) .2s; pointer-events: none; }
   .acc__p.is-open .acc__glyph { opacity: 1; transform: rotate(-6deg) scale(1); }
 
   .acc__body {
-    position: absolute; inset: 0; min-width: 460px; padding: 44px; display: flex; flex-direction: column; justify-content: flex-end;
+    position: absolute; inset: 0; min-width: 460px; padding: var(--space-11); display: flex; flex-direction: column; justify-content: flex-end;
     opacity: 0; transform: translateY(18px); filter: blur(6px); visibility: hidden;
     transition: opacity .35s, transform .7s var(--ease), filter .5s, visibility 0s .35s;
   }
   .acc__p.is-open .acc__body { opacity: 1; transform: none; filter: none; visibility: visible; transition-delay: .28s, .28s, .28s, 0s; }
-  .acc__title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(38px, 4vw, 58px); line-height: 1; letter-spacing: -0.03em; }
-  .acc__text { margin: 16px 0 20px; max-width: 40ch; color: var(--on-dark-3); }
-  .acc__tags { list-style: none; margin: 0 0 28px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-  .acc__tags li { padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(246, 238, 249, .28); font-size: 14px; }
-  .acc__ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+  .acc__title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: var(--text-h2); line-height: 1; letter-spacing: -0.03em; }
+  .acc__text { margin: var(--space-4) 0 var(--space-5); max-width: 40ch; color: var(--on-dark-3); }
+  .acc__tags { list-style: none; margin: 0 0 var(--space-7); padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .acc__tags li { padding: var(--space-2) var(--space-3-5); border-radius: var(--radius-pill); border: 1px solid var(--line-on-dark-soft); font-size: var(--text-sm); }
+  .acc__ctas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); }
   .acc__more { color: var(--on-dark); font-weight: 600; }
-  .acc__more:hover { color: #fff; }
+  .acc__more:hover { color: var(--white); }
 
   @media (max-width: 780px) {
     .acc { flex-direction: column; height: auto; }
     .acc__p { flex: none; height: 76px; transition: height .7s var(--ease), background .5s, color .5s; }
     .acc__p.is-open { height: 480px; }
-    .acc__tab { flex-direction: row; justify-content: flex-start; gap: 16px; padding: 0 24px; }
-    .acc__name { writing-mode: horizontal-tb; transform: none; font-size: 24px; }
-    .acc__body { min-width: 0; padding: 28px; }
+    .acc__tab { flex-direction: row; justify-content: flex-start; gap: var(--space-4); padding: 0 var(--space-6); }
+    .acc__name { writing-mode: horizontal-tb; transform: none; font-size: var(--text-2xl); }
+    .acc__body { min-width: 0; padding: var(--space-7); }
     .acc__glyph { width: 220px; height: 220px; }
   }
 </style>
