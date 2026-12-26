@@ -1,5 +1,7 @@
 ---
 // Banner gráfico de la promoción activa (si tiene imagen en este idioma). Va en la página de inicio.
+// Sin loading="lazy": en pantallas de 1080 px de alto ya se ve al abrir y es el elemento más grande (LCP).
+// En el teléfono está a menos de 1250 px del borde, así que el navegador lo bajaría igual al cargar.
 import type { Lang } from '../i18n/services';
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
@@ -8,7 +10,7 @@ const promo = (Astro.locals.promos ?? []).find((p) => p.image);
 {promo?.image && (
   <section class="wrap pf" aria-label={lang === 'es' ? 'Promoción' : 'Promotion'}>
     <a class="pf__link" href={promo.href}>
-      <img class="pf__img" src={promo.image.src} srcset={promo.image.srcset} sizes="(max-width: 1120px) 92vw, 1072px" alt={promo.image.alt} width={promo.image.width} height={promo.image.height} loading="lazy" decoding="async" />
+      <img class="pf__img" src={promo.image.src} srcset={promo.image.srcset} sizes="(max-width: 1120px) 92vw, 1072px" alt={promo.image.alt} width={promo.image.width} height={promo.image.height} decoding="async" />
     </a>
   </section>
 )}
